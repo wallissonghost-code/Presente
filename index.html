@@ -23,6 +23,17 @@ button{touch-action:pan-y} .config input{font-size:16px}
 .clean .roulette{display:none}.clean .stage{height:100dvh}
 @media(max-width:490px){.roulette-overlay{width:96%;padding:9px 5px 10px;border-radius:12px}.roulette-overlay .carousel{height:74px}.roulette-overlay .slot{height:64px}.roulette-overlay .roulette-head h2{font-size:12px}.roulette-overlay .roulette-head span{font-size:10px}.stage{height:clamp(380px,57vh,600px)}.clean .stage{height:100dvh}}
 @media(prefers-reduced-motion:reduce){.roulette-overlay{transition:none}}
+
+/* Mantém o prêmio 3D visível durante toda a revelação. */
+.stage.revealed .stage-bottom,.stage.revealed .tool-status{visibility:hidden}
+.victory:not([hidden]){inset:auto 9px 10px;display:flex;align-items:flex-end;justify-content:center;background:none;backdrop-filter:none;padding:0;pointer-events:none}
+.victory[hidden]{display:none}
+.victory-inner{pointer-events:auto;display:flex;align-items:center;text-align:left;gap:14px;padding:13px 15px;border-radius:13px;background:#102c25ee;border-color:var(--pet-accent,#ffdc99);max-width:min(100%,510px);box-shadow:0 8px 26px #0005}
+.victory-copy{min-width:0;flex:1}.victory-kicker{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#c5d7c9}
+.victory h2{margin:2px 0 3px;font-size:22px;line-height:1.1;letter-spacing:-.04em}.victory .rarity{font-size:11px;font-weight:800;color:var(--pet-accent,#ffdc99);margin:0}
+.victory .primary{font-size:12px;white-space:nowrap;padding:10px 12px}
+.reward-preview{display:flex;flex-direction:column;gap:6px;margin-top:11px}.reward-preview label{font-size:11px;color:#a4b9ad}.reward-preview select{width:100%;padding:8px 10px;border-radius:8px;color:#e6f2e7;background:#081e17;border:1px solid #ffffff20;font:inherit;font-size:16px;touch-action:pan-y}
+@media(max-width:490px){.victory-inner{gap:9px;padding:10px 11px;width:100%}.victory h2{font-size:19px}.victory .primary{font-size:11px;padding:10px 9px}.victory-kicker{font-size:8px}}
 </style>
 </head>
 <body>
@@ -30,14 +41,14 @@ button{touch-action:pan-y} .config input{font-size:16px}
 <header class="top"><div class="brand"><div class="brandmark">🎁</div><div><small>Oficina de Natal</small><h1>Operação Presente</h1></div></div><div class="top-actions"><div class="pill"><i class="dot"></i> Simulador local</div><button class="small-btn" id="cleanBtn">▣ Modo live</button><button class="small-btn" id="fullscreenBtn">⛶ Tela cheia</button></div></header>
 <div class="layout"><section class="play">
 <div class="stage" id="stage"><canvas id="scene" aria-label="Cena tridimensional de um presente embrulhado em uma floresta de Natal"></canvas>
-<div class="hud"><div class="counter"><div class="kicker">Camadas restantes</div><div class="number"><strong id="remaining">250</strong><span>/ <span id="total">250</span></span></div><div class="progress"><i id="progress"></i></div></div><div class="tool-status"><span class="tool-icon" id="activeIcon">🧽</span><div><b id="activeMult">1,5×</b><small id="activeName">Esponja</small></div></div></div>
+<div class="hud"><div class="counter"><div class="kicker">Camadas restantes</div><div class="number"><strong id="remaining">10</strong><span>/ <span id="total">10</span></span></div><div class="progress"><i id="progress"></i></div></div><div class="tool-status"><span class="tool-icon" id="activeIcon">🧽</span><div><b id="activeMult">1,5×</b><small id="activeName">Esponja</small></div></div></div>
 <div class="stage-bottom"><div class="stage-hint"><em>ESPAÇO</em> • Raspar &nbsp; <em>R</em> • Sortear</div><div class="stage-hint" id="layerHint">Embalagem intacta</div></div>
-<div class="roulette-overlay" id="rouletteOverlay" aria-hidden="true"><div class="roulette-head"><h2>Carrossel de ferramentas</h2><span id="spinStatus" aria-live="polite">Ferramenta equipada</span></div><div class="carousel" id="carousel"><div class="track" id="track"></div><div class="marker"></div></div></div><div class="toast" id="toast" role="status"></div><div class="victory" id="victory" hidden><div class="victory-inner"><div class="big">🎉</div><h2>Presente revelado!</h2><p>O público venceu o desafio de Natal.</p><button class="primary" id="again">Novo presente</button></div></div></div>
+<div class="roulette-overlay" id="rouletteOverlay" aria-hidden="true"><div class="roulette-head"><h2>Carrossel de ferramentas</h2><span id="spinStatus" aria-live="polite">Ferramenta equipada</span></div><div class="carousel" id="carousel"><div class="track" id="track"></div><div class="marker"></div></div></div><div class="toast" id="toast" role="status"></div><div class="victory" id="victory" hidden><div class="victory-inner"><div class="victory-copy"><div class="victory-kicker" id="rewardKicker">Presente revelado</div><h2 id="rewardName">Bichinho encontrado!</h2><p class="rarity" id="rewardRarity"></p></div><button class="primary" id="again">Novo presente</button></div></div></div>
 <div class="roulette"><div class="play-actions"><button class="primary" id="scrape">Raspar presente</button><button class="secondary" id="spin">Sortear ferramenta</button><button class="secondary auto" id="auto"><i class="led"></i> Auto: não</button></div></div>
 </section>
 <aside class="side">
 <section class="panel"><h2>Progresso da live</h2><p class="sub">Acompanhe o desafio em tempo real.</p><div class="stats"><div class="stat"><small>Removidas</small><strong id="removed">0</strong></div><div class="stat"><small>Sorteios</small><strong id="rolls">0</strong></div><div class="stat"><small>Raspagens</small><strong id="hits">0</strong></div><div class="stat"><small>Presentes abertos</small><strong id="wins">0</strong></div></div></section>
-<section class="panel"><h2>Interações da live</h2><p class="sub">Teste os efeitos antes de conectar uma transmissão.</p><div class="gift-list"><button class="gift" data-event="rose"><span class="gift-icon">🌹</span><span><b>Rosa</b><small>Raspar com ferramenta atual</small></span><span class="effect">1 ação</span></button><button class="gift" data-event="roll"><span class="gift-icon">🎲</span><span><b>Sorteio</b><small>Nova ferramenta aleatória</small></span><span class="effect">Girar</span></button><button class="gift" data-event="ice"><span class="gift-icon">❄️</span><span><b>Nevasca</b><small>Adiciona embalagem</small></span><span class="effect">+10</span></button><button class="gift" data-event="rocket"><span class="gift-icon">🚀</span><span><b>Foguete</b><small>Remove camadas extras</small></span><span class="effect">−25</span></button><button class="gift" data-event="reset"><span class="gift-icon">🎁</span><span><b>Novo presente</b><small>Recomeça o desafio</small></span><span class="effect">Reset</span></button></div><form class="config" id="config"><input id="startLayers" type="number" min="1" max="99999" step="1" value="250" aria-label="Quantidade inicial de camadas"><button>Aplicar</button></form></section>
+<section class="panel"><h2>Interações da live</h2><p class="sub">Teste os efeitos antes de conectar uma transmissão.</p><div class="gift-list"><button class="gift" data-event="rose"><span class="gift-icon">🌹</span><span><b>Rosa</b><small>Raspar com ferramenta atual</small></span><span class="effect">1 ação</span></button><button class="gift" data-event="roll"><span class="gift-icon">🎲</span><span><b>Sorteio</b><small>Nova ferramenta aleatória</small></span><span class="effect">Girar</span></button><button class="gift" data-event="ice"><span class="gift-icon">❄️</span><span><b>Nevasca</b><small>Adiciona embalagem</small></span><span class="effect">+10</span></button><button class="gift" data-event="rocket"><span class="gift-icon">🚀</span><span><b>Foguete</b><small>Remove camadas extras</small></span><span class="effect">−25</span></button><button class="gift" data-event="reset"><span class="gift-icon">🎁</span><span><b>Novo presente</b><small>Recomeça o desafio</small></span><span class="effect">Reset</span></button></div><form class="config" id="config"><input id="startLayers" type="number" min="1" max="99999" step="1" value="10" aria-label="Quantidade inicial de camadas"><button>Aplicar</button></form><div class="reward-preview"><label for="testReward">Recompensa de teste</label><select id="testReward"><option value="random">Aleatória (normal)</option><option value="0">Ursinho • Comum</option><option value="1">Coelho • Incomum</option><option value="2">Pinguim • Raro</option><option value="3">Raposa • Épico</option><option value="4">Urso polar • Lendário</option><option value="5">Dragão dourado • Mítico</option></select></div></section>
 <section class="panel event-panel"><h2>Atividade</h2><div class="log" id="log" aria-live="polite"></div></section>
 </aside></div>
 <footer class="footer"><span><b>Operação Presente</b> • Jogo interativo original</span><span>Modo de testes • Sem conexão TikTok ativa</span></footer>
@@ -53,9 +64,22 @@ const tools=[
  {name:'Cortador elétrico',icon:'⚙️',mult:10,color:'#f69f8c',kind:4,weight:8},
  {name:'Serra turbo',icon:'⚡',mult:15,color:'#dca4ee',kind:5,weight:4}
 ];
+const rewards=[
+ {name:'Ursinho',rarity:'Comum',weight:35,color:'#d0d7ce',icon:'🧸',kind:'bear'},
+ {name:'Coelho',rarity:'Incomum',weight:25,color:'#83e4a7',icon:'🐰',kind:'rabbit'},
+ {name:'Pinguim',rarity:'Raro',weight:20,color:'#8dc9ff',icon:'🐧',kind:'penguin'},
+ {name:'Raposa',rarity:'Épico',weight:12,color:'#d4a2fe',icon:'🦊',kind:'fox'},
+ {name:'Urso polar',rarity:'Lendário',weight:6,color:'#ffcb65',icon:'🐻‍❄️',kind:'polar'},
+ {name:'Dragão dourado',rarity:'Mítico',weight:2,color:'#ff8eab',icon:'🐉',kind:'dragon'}
+];
+let chosenPet=null,petShowAt=0,petPreview=false;
+function choosePet(){const val=$('testReward').value;petPreview=/^[0-5]$/.test(val);
+ if(petPreview){$('testReward').value='random';return rewards[Number(val)]}
+ let x=Math.random()*100;for(const reward of rewards){x-=reward.weight;if(x<0)return reward}return rewards[5]}
+function revealPet(){chosenPet=choosePet();petShowAt=performance.now();$('stage').classList.add('revealed');$('victory').style.setProperty('--pet-accent',chosenPet.color);$('rewardKicker').textContent=petPreview?'Prévia de teste':'Presente revelado';$('rewardName').textContent=chosenPet.name;$('rewardRarity').textContent=chosenPet.rarity+(petPreview?' • teste': ' • '+chosenPet.weight+'% de chance');emitPetConfetti(chosenPet.color);log(chosenPet.icon+' '+chosenPet.name+' • '+chosenPet.rarity);}
 const fmt=n=>n.toLocaleString('pt-BR');
 const mult=t=>fmt(t.mult)+'×';
-let initial=250,remaining=250,maxLayers=250,removed=0,hits=0,rolls=0,wins=0,active=0,carry=0,spinning=false,auto=false,scrapeUntil=0,shakeUntil=0,round=0,toastTimer=0,spinAnimation=0,lastAuto=0,winning=false,overlayTimer=0,revealUntil=0;
+let initial=10,remaining=10,maxLayers=10,removed=0,hits=0,rolls=0,wins=0,active=0,carry=0,spinning=false,auto=false,scrapeUntil=0,shakeUntil=0,round=0,toastTimer=0,spinAnimation=0,lastAuto=0,winning=false,overlayTimer=0,revealUntil=0;
 let queuedHits=0, queuedRolls=0;
 const track=$('track'),slotWidth=97;
 const weighted=()=>{let x=Math.random()*100;for(let i=0;i<tools.length;i++){x-=tools[i].weight;if(x<0)return i}return 5};
@@ -68,12 +92,12 @@ function showToast(s){$('toast').textContent=s;$('toast').classList.add('show');
 function showRoulette(){clearTimeout(overlayTimer);$('rouletteOverlay').classList.add('visible');$('rouletteOverlay').setAttribute('aria-hidden','false')}
 function hideRoulette(){clearTimeout(overlayTimer);revealUntil=0;$('rouletteOverlay').classList.remove('visible');$('rouletteOverlay').setAttribute('aria-hidden','true')}
 function spin(){if(winning)return;if(spinning){queuedRolls=Math.min(queuedRolls+1,50);return}spinning=true;showRoulette();rolls++;const target=weighted(),start=8,dest=47+Math.floor(Math.random()*5),list=Array.from({length:dest+10},()=>Math.floor(Math.random()*tools.length));list[start]=active;list[dest]=target;makeSlots(list);trackAt(start);$('spinStatus').textContent='Sorteando…';update();const now=performance.now(),duration=3000+Math.random()*500,nonce=++spinAnimation;function frame(ts){if(nonce!==spinAnimation)return;let p=Math.min(1,(ts-now)/duration),ease=1-Math.pow(1-p,4);trackAt(start+(dest-start)*ease);if(p<1){requestAnimationFrame(frame);return}active=target;spinning=false;$('spinStatus').textContent=tools[active].name+' • '+mult(tools[active]);log('🎲 '+tools[active].name+' '+mult(tools[active])+' equipada');update();revealUntil=performance.now()+1450;overlayTimer=setTimeout(()=>{if(nonce!==spinAnimation||spinning)return;hideRoulette();if(queuedRolls&&!winning){queuedRolls--;spin()}},1450)}requestAnimationFrame(frame)}
-function reduceLayers(amount,source){if(winning||remaining===0)return 0;const n=Math.min(remaining,amount);remaining-=n;removed+=n;shakeUntil=performance.now()+230;scrapeUntil=performance.now()+520;emitPaper(Math.min(38,8+n*2));showToast('−'+fmt(n));update();if(remaining===0){winning=true;wins++;auto=false;queuedHits=queuedRolls=0;spinning=false;spinAnimation++;hideRoulette();log('🎉 Presente revelado!');update();let stamp=round;setTimeout(()=>{if(round===stamp&&winning)$('victory').hidden=false},750)}return n}
+function reduceLayers(amount,source){if(winning||remaining===0)return 0;const n=Math.min(remaining,amount);remaining-=n;removed+=n;shakeUntil=performance.now()+230;scrapeUntil=performance.now()+520;emitPaper(Math.min(38,8+n*2));showToast('−'+fmt(n));update();if(remaining===0){winning=true;wins++;auto=false;queuedHits=queuedRolls=0;spinning=false;spinAnimation++;hideRoulette();revealPet();update();let stamp=round;setTimeout(()=>{if(round===stamp&&winning)$('victory').hidden=false},750)}return n}
 function scrape(){if(winning)return;if(spinning){queuedHits=Math.min(queuedHits+1,300);return}hideRoulette();if(performance.now()<scrapeUntil-130){queuedHits=Math.min(queuedHits+1,300);return}hits++;carry+=tools[active].mult;let amount=Math.floor(carry);carry-=amount;reduceLayers(amount,'raspagem')}
-function reset(value=initial){initial=Math.max(1,Math.min(99999,Math.floor(Number(value)||250)));remaining=maxLayers=initial;round++;carry=0;removed=0;hits=0;rolls=0;active=0;spinning=winning=auto=false;queuedHits=queuedRolls=0;spinAnimation++;hideRoulette();scrapeUntil=shakeUntil=0;particles.length=0;$('victory').hidden=true;$('startLayers').value=initial;$('spinStatus').textContent='Ferramenta equipada';idleTrack();update();log('🎁 Novo presente: '+fmt(initial)+' camadas')}
+function reset(value=initial){initial=Math.max(1,Math.min(99999,Math.floor(Number(value)||10)));remaining=maxLayers=initial;round++;carry=0;removed=0;hits=0;rolls=0;active=0;spinning=winning=auto=false;queuedHits=queuedRolls=0;spinAnimation++;hideRoulette();scrapeUntil=shakeUntil=0;particles.length=0;chosenPet=null;petShowAt=0;petPreview=false;$('stage').classList.remove('revealed');$('victory').hidden=true;$('startLayers').value=initial;$('spinStatus').textContent='Ferramenta equipada';idleTrack();update();log('🎁 Novo presente: '+fmt(initial)+' camadas')}
 function eventAction(type,quantity=1,user='Simulação'){const n=Math.max(1,Math.min(100,Math.floor(Number(quantity)||1)));switch(type){case 'rose':if(winning)return;queuedHits=Math.min(300,queuedHits+n-1);scrape();log('🌹 '+user+' • '+n+' raspagem(ns)');break;case 'roll':if(winning)return;queuedRolls=Math.min(50,queuedRolls+n-1);spin();break;case 'ice':if(winning)return;const add=Math.min(99999-remaining,n*10);remaining+=add;maxLayers=Math.max(maxLayers,remaining);showToast('+'+fmt(add));update();log('❄️ '+user+' • +'+fmt(add)+' camadas');break;case 'rocket':if(winning)return;const removedNow=reduceLayers(n*25,'foguete');log('🚀 '+user+' • −'+fmt(removedNow)+' camadas');break;case 'reset':reset();break}}
-window.PresenteLive=Object.freeze({dispatch:eventAction,getState:()=>({initial,remaining,maxLayers,removed,hits,rolls,wins,active:tools[active].name,multiplier:tools[active].mult,spinning,winning,auto})});
-$('scrape').onclick=scrape;$('spin').onclick=spin;$('auto').onclick=()=>{if(!winning){auto=!auto;update()}};$('again').onclick=()=>reset();$('config').onsubmit=e=>{e.preventDefault();reset($('startLayers').value)};document.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>eventAction(b.dataset.event));$('cleanBtn').onclick=()=>document.body.classList.add('clean');$('exitClean').onclick=()=>document.body.classList.remove('clean');$('fullscreenBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else document.body.classList.add('clean')}catch{document.body.classList.add('clean')}};window.addEventListener('keydown',e=>{if(e.target.matches('input,button,textarea'))return;if(e.code==='Space'){e.preventDefault();scrape()}if(e.key.toLowerCase()==='r')spin();if(e.key==='Escape')document.body.classList.remove('clean')});$('scene').addEventListener('pointerdown',e=>{if(e.isPrimary!==false)scrape()});
+window.PresenteLive=Object.freeze({dispatch:eventAction,getState:()=>({initial,remaining,maxLayers,removed,hits,rolls,wins,active:tools[active].name,multiplier:tools[active].mult,spinning,winning,auto,reward:chosenPet?{name:chosenPet.name,rarity:chosenPet.rarity,chance:chosenPet.weight,preview:petPreview}:null})});
+$('scrape').onclick=scrape;$('spin').onclick=spin;$('auto').onclick=()=>{if(!winning){auto=!auto;update()}};$('again').onclick=()=>reset();$('config').onsubmit=e=>{e.preventDefault();reset($('startLayers').value)};document.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>eventAction(b.dataset.event));$('cleanBtn').onclick=()=>document.body.classList.add('clean');$('exitClean').onclick=()=>document.body.classList.remove('clean');$('fullscreenBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else document.body.classList.add('clean')}catch{document.body.classList.add('clean')}};window.addEventListener('keydown',e=>{if(e.target.matches('input,button,textarea,select'))return;if(e.code==='Space'){e.preventDefault();scrape()}if(e.key.toLowerCase()==='r')spin();if(e.key==='Escape')document.body.classList.remove('clean')});$('scene').addEventListener('pointerdown',e=>{if(e.isPrimary!==false)scrape()});
 // Bloqueia zoom acidental, inclusive gestos Safari, sem impedir rolagem vertical.
 const stopZoom=e=>{if(e.cancelable)e.preventDefault()};
 for(const event of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(event,stopZoom,{passive:false});
@@ -127,6 +151,8 @@ float light=.46+.54*sun+.14*fill;vec3 color=c*light+shine*pow(max(0.,dot(N,norma
  meshes.cylinder=surface(24,1,(u,v)=>{const t=TAU*u;return [[.5*Math.cos(t),v-.5,.5*Math.sin(t)],[Math.cos(t),0,Math.sin(t)]]});
  meshes.cone=surface(24,1,(u,v)=>{const t=TAU*u,r=(1-v)*.5;return [[r*Math.cos(t),v-.5,r*Math.sin(t)],norm([Math.cos(t),.5,Math.sin(t)])]});
  meshes.torus=surface(22,10,(u,v)=>{let t=u*TAU,a=v*TAU,r=.35+.15*Math.cos(a);return [[r*Math.cos(t),.15*Math.sin(a),r*Math.sin(t)],[Math.cos(a)*Math.cos(t),Math.sin(a),Math.cos(a)*Math.sin(t)]]});
+ const wing=[];const poly=[[0,0,0],[.21,.62,0],[.76,.9,0],[.62,.29,0],[.85,.05,0],[.46,.12,0],[.2,-.14,0]];
+ for(let k=1;k<poly.length-1;k++){for(let i of [0,k,k+1])vertex(wing,[poly[i][0],poly[i][1],.022],[0,0,1],poly[i][0],poly[i][1]);for(let i of [0,k+1,k])vertex(wing,[poly[i][0],poly[i][1],-.022],[0,0,-1],poly[i][0],poly[i][1])}meshes.wing=buffer(wing);
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);sceneReady=true;
 }
 function draw(mesh,x,y,z,sx,sy,sz,color,rx=0,ry=0,rz=0,pattern=0,accent='#ffffff',alpha=1,shine=0,parent=null){if(!sceneReady)return;let m=model(x,y,z,sx,sy,sz,rx,ry,rz);if(parent)m=multiply(parent,m);gl.uniformMatrix4fv(loc.model,false,m);gl.uniform3f(loc.invScale,1/Math.max(.001,sx),1/Math.max(.001,sy),1/Math.max(.001,sz));gl.uniform3fv(loc.base,rgb(color));gl.uniform3fv(loc.accent,rgb(accent));gl.uniform1f(loc.pattern,pattern);gl.uniform1f(loc.alpha,alpha);gl.uniform1f(loc.shine,shine);const a=meshes[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,a.b);gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,32,0);gl.enableVertexAttribArray(loc.n);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,32,12);gl.enableVertexAttribArray(loc.uv);gl.vertexAttribPointer(loc.uv,2,gl.FLOAT,false,32,24);gl.drawArrays(gl.TRIANGLES,0,a.count)}
@@ -139,6 +165,66 @@ function lamp(x,z){draw('cylinder',x,.95,z,.075,1.9,.075,'#253e36');draw('box',x
 function emitPaper(n){if(!sceneReady)return;let p=palettes[remaining%palettes.length];for(let i=0;i<n;i++)particles.push({x:.65+(Math.random()-.5)*1.35,y:1.4+Math.random()*.9,z:1.05+(Math.random()-.5)*.45,vx:(Math.random()-.35)*3.6,vy:1.5+Math.random()*3,vz:.8+Math.random()*3,rx:Math.random()*TAU,ry:Math.random()*TAU,spin:(Math.random()-.5)*11,s:.065+Math.random()*.17,life:1.6+Math.random()*.4,color:i%4===0?p[1]:p[0]})}
 function transformPoint(m,x,y,z){return [m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]]}
 function limb(mesh,a,b,width,color,pattern=0){const d=b.map((v,i)=>v-a[i]),length=Math.hypot(...d),y=norm(d),x=norm(cross([0,0,1],y)),z=cross(x,y),mid=a.map((v,i)=>(v+b[i])*.5);const basis=new Float32Array([x[0],x[1],x[2],0,y[0],y[1],y[2],0,z[0],z[1],z[2],0,...mid,1]);draw(mesh,0,0,0,width,length,width,color,0,0,0,pattern,'#487159',1,0,basis)}
+
+function emitPetConfetti(color){if(!sceneReady)return;for(let i=0;i<56;i++){const a=Math.random()*TAU,v=1.2+Math.random()*2.5;
+ particles.push({x:Math.cos(a)*.55,y:1.3+Math.random()*.55,z:Math.sin(a)*.55,vx:Math.cos(a)*v,vy:2+Math.random()*4.8,vz:Math.sin(a)*v,rx:Math.random()*TAU,ry:Math.random()*TAU,spin:(Math.random()-.5)*14,s:.045+Math.random()*.11,life:2.1+Math.random()*.9,color:i%3===0?'#ffe3a5':i%3===1?color:'#fffbf0'})}}
+function renderPet(pet,ts){
+ if(!pet)return;const elapsed=Math.max(0,(ts-petShowAt)/1000),intro=Math.min(1,elapsed/.7),pop=1-Math.pow(1-intro,3)+Math.sin(intro*Math.PI)*.19;
+ const yaw=Math.atan2(cameraPosition[0],cameraPosition[2])+.25*Math.sin(elapsed*1.15);
+ const bounce=Math.sin(intro*Math.PI)*.20+(intro===1?Math.sin(ts*.003)*.025:0);
+ const overall=(pet.kind==='rabbit'?.87:pet.kind==='dragon'?.90:1.02)*Math.max(.04,pop);
+ // Animated turntable and rarity-colored highlight, leaving the pet unobstructed.
+ draw('sphere',0,.348,0,2.20,.055,2.20,pet.color,0,0,0,0,'#ffffff',1,.45);
+ draw('cylinder',0,.365,0,1.90,.10,1.90,'#c6a777',0,0,0,5,'#ffffff',1,.2);
+ draw('sphere',0,.414,0,1.89,.05,1.89,'#f5e2bb',0,0,0,0,'#ffffff',1,.3);
+ for(let i=0;i<10;i++){const a=ts*.0008+i*TAU/10,yy=.53+((elapsed*.40+i*.125)%1.9),r=1.18+.10*Math.sin(i+ts*.002);draw('sphere',Math.cos(a)*r,yy,Math.sin(a)*r,.045,.085,.045,pet.color,0,a,0,0,'#ffffff',.9,.9)}
+ let group=multiply(translate(0,.43+bounce,0),multiply(rotateY(yaw),scale(overall,overall,overall)));
+ const part=(mesh,x,y,z,sx,sy,sz,col,rx=0,ry=0,rz=0,pattern=0,shine=.03)=>draw(mesh,x,y,z,sx,sy,sz,col,rx,ry,rz,pattern,'#f9f3df',1,shine,group);
+ const ball=(x,y,z,sx,sy,sz,col,rx=0,ry=0,rz=0,shine=.03)=>part('sphere',x,y,z,sx,sy,sz,col,rx,ry,rz,0,shine);
+ const cone=(x,y,z,sx,sy,sz,col,rx=0,ry=0,rz=0)=>part('cone',x,y,z,sx,sy,sz,col,rx,ry,rz);
+ const eyes=(y,z,spread=.28,s=.16,iris='#2a2021')=>{for(let sign of [-1,1]){ball(sign*spread,y,z,s*1.26,s*1.38,s*.73,'#fdf8ec');ball(sign*spread,y-.012,z+s*.30,s*.83,s*1.03,s*.48,iris,0,0,0,.8);ball(sign*spread-.027,y+.028,z+s*.52,s*.28,s*.31,s*.17,'#ffffff',0,0,0,.8)}};
+ const cheeks=(y,z,c)=>{for(let sign of [-1,1])ball(sign*.39,y,z,.16,.11,.07,c)};
+ const muzzle=(y,z,c,nose='#503229')=>{ball(0,y,z,.51,.34,.33,c);ball(0,y+.075,z+.155,.17,.125,.105,nose,0,0,0,.5);ball(-.067,y-.062,z+.166,.12,.056,.035,nose,0,0,-.16);ball(.067,y-.062,z+.166,.12,.056,.035,nose,0,0,.16)};
+ const scarf=(color,accent)=>{part('torus',0,1.19,0,.87,.23,.70,color);part('box',.17,1.02,.37,.25,.38,.08,color,.10,0,-.2,2);ball(.16,1.18,.41,.26,.22,.12,accent)};
+ const paws=(c,pad)=>{for(let sign of [-1,1]){ball(sign*.37,.18,.24,.46,.36,.67,c);ball(sign*.37,.15,.535,.25,.19,.11,pad);for(let j=-1;j<=1;j++)ball(sign*.37+j*.071,.25,.52,.068,.065,.06,pad)}};
+ if(pet.kind==='bear'||pet.kind==='polar'){
+  const polar=pet.kind==='polar',fur=polar?'#f2f5ef':'#bd8054',light=polar?'#d8e1dc':'#efbd83',ear=polar?'#b8ccc8':'#855337',nose=polar?'#324750':'#503229';
+  ball(0,.77,0,1.12,1.21,.82,fur);ball(0,.72,.37,.75,.82,.23,light);paws(fur,ear);
+  for(let sign of [-1,1]){ball(sign*.61,.82,.04,.42,.76,.47,fur,0,0,sign*.31);ball(sign*.60,.51,.18,.31,.29,.31,light);ball(sign*.49,1.95,-.02,.46,.50,.31,fur);ball(sign*.49,1.95,.12,.30,.33,.09,ear)}
+  ball(0,1.61,.04,1.31,1.12,1.00,fur);muzzle(1.44,.47,light,nose);eyes(1.73,.49,.25,.17,nose);
+  scarf(polar?'#598ca8':'#a63f51',polar?'#c2e5e2':'#ffd39a');
+ }else if(pet.kind==='rabbit'){
+  const fur='#e7e1d5',pad='#d99b9d';ball(0,.72,0,.91,1.13,.79,fur);ball(0,.72,.36,.59,.74,.22,'#fff3e2');ball(0,.41,-.45,.36,.36,.36,'#f8f5ec');paws(fur,pad);
+  for(let sign of [-1,1]){ball(sign*.49,.78,.12,.33,.73,.37,fur,0,0,sign*.30);ball(sign*.27,2.25,-.03,.35,1.13,.29,fur,0,0,-sign*.17);ball(sign*.27,2.26,.10,.19,.84,.075,pad,0,0,-sign*.17)}
+  ball(0,1.55,.06,1.13,1.02,.89,fur);ball(-.13,1.43,.47,.30,.24,.25,'#fff2e3');ball(.13,1.43,.47,.30,.24,.25,'#fff2e3');ball(0,1.48,.61,.15,.10,.10,'#b97583');eyes(1.65,.47,.23,.16,'#493641');cheeks(1.48,.39,'#efa8ab');ball(0,1.30,.52,.12,.12,.07,'#ffffff');scarf('#65a67d','#d0e7b2');
+ }else if(pet.kind==='penguin'){
+  const dark='#314652',white='#f5eee1',orange='#dc9b44';ball(0,.82,0,1.22,1.51,.91,dark);ball(0,.78,.39,.89,1.11,.28,white);ball(0,1.65,0,1.13,.98,.91,dark);
+  for(let sign of [-1,1]){ball(sign*.235,1.63,.39,.54,.65,.19,white);ball(sign*.66,.81,.03,.30,.86,.38,dark,.12,0,sign*.25);ball(sign*.36,.14,.23,.51,.27,.64,orange,0,sign*.12)}
+  eyes(1.74,.50,.24,.14,'#18282d');cone(0,1.49,.56,.36,.32,.24,orange,Math.PI/2,0,0);ball(0,1.44,.55,.31,.11,.26,'#bc7335');scarf('#527fa7','#d8edf4');
+ }else if(pet.kind==='fox'){
+  const fur='#d27843',light='#fff0d7',dark='#573b32';ball(0,.71,0,.98,1.14,.80,fur);ball(0,.80,.36,.65,.78,.25,light);
+  // Large curved tail resting along one side, with a cream tip.
+  ball(.68,.39,-.34,1.27,.58,.66,fur,0,-.40,.27);ball(1.13,.48,-.15,.60,.50,.55,light,0,-.41,.25);
+  paws(dark,'#a36a55');for(let sign of [-1,1]){ball(sign*.52,.78,.13,.35,.69,.35,fur,0,0,sign*.32);ball(sign*.55,.53,.16,.31,.27,.30,dark);cone(sign*.43,1.98,-.01,.57,.87,.45,fur,0,0,-sign*.20);cone(sign*.43,2.00,.12,.30,.56,.17,'#e6a69c',0,0,-sign*.20)}
+  ball(0,1.57,.02,1.24,1.02,.96,fur);ball(-.27,1.44,.43,.59,.44,.27,light,0,0,.2);ball(.27,1.44,.43,.59,.44,.27,light,0,0,-.2);ball(0,1.37,.53,.49,.32,.35,light);ball(0,1.44,.70,.16,.13,.10,dark,0,0,0,.5);eyes(1.73,.47,.28,.16,'#553824');scarf('#825aaa','#e0c7ff');
+ }else if(pet.kind==='dragon'){
+  const gold='#e5ac46',light='#ffde85',bronze='#a96d33',membrane='#ed886d';
+  // Wings, curling tail, horns and rounded snout distinguish the mythical pet.
+  for(let sign of [-1,1]){
+    const wingGroup=multiply(group,multiply(translate(sign*.40,.89,-.35),multiply(rotateY(sign*(.31+Math.sin(ts*.004)*.15)),scale(sign,1,1))));
+    draw('wing',0,0,0,1.15,1.15,1,bronze,0,0,0,0,'#ffffff',1,.35,wingGroup);
+    draw('wing',.09,.10,.035,.94,.90,.60,membrane,0,0,0,0,'#ffffff',1,.35,wingGroup);
+    cone(sign*.38,2.05,-.04,.32,.61,.32,light,-.12,0,-sign*.24);
+    ball(sign*.54,.79,.11,.44,.70,.42,gold,0,0,sign*.20);
+  }
+  ball(.55,.31,-.43,1.12,.40,.49,gold,0,-.36,.25);ball(.94,.46,-.48,.58,.36,.39,gold,0,0,.56);cone(1.17,.69,-.45,.31,.48,.27,bronze,0,0,-.51);
+  ball(0,.76,0,1.16,1.16,.88,gold,0,0,0,.75);ball(0,.75,.38,.73,.81,.25,light,0,0,0,.38);
+  for(let i=0;i<4;i++)ball(0,.46+i*.17,.50,.48+i*.035,.035,.045,bronze,0,0,0,.25);
+  paws(gold,bronze);ball(0,1.57,.04,1.23,1.00,.97,gold,0,0,0,.6);
+  for(let sign of [-1,1]){cone(sign*.56,1.82,-.01,.34,.53,.30,gold,0,0,-sign*.77);ball(sign*.15,1.47,.64,.37,.36,.45,light,0,0,0,.30);ball(sign*.14,1.54,.83,.07,.055,.044,bronze)}
+  eyes(1.71,.48,.26,.20,'#803d22');ball(0,1.36,.73,.40,.08,.10,bronze);for(let i=0;i<3;i++)cone(0,1.30+i*.24,-.47,.22,.36,.31,bronze,-.60); 
+ }
+}
 function renderTool(t,ts){if(spinning||winning)return;
  const phase=Math.max(0,Math.min(1,1-(scrapeUntil-ts)/520)),attack=ts<scrapeUntil?Math.sin(Math.PI*phase):0,wave=Math.sin(ts*.002)*.024;
  const parent=multiply(translate(1.90-attack*.53,1.34+attack*.41+wave,1.57-attack*.19),multiply(rotateY(-.33-attack*.13),rotateZ(-.18+attack*.34)));
@@ -183,7 +269,7 @@ let renderPrev=0;function frame(ts){requestAnimationFrame(frame);const dt=Math.m
  draw('box',0,y+.032,0,boxSize*.22,.036,boxSize+.081,b[1],0,0,0,0,'#ffffff',1,.25,parent);draw('box',0,y+.036,0,boxSize+.081,.038,boxSize*.22,b[1],0,0,0,0,'#ffffff',1,.25,parent);
  draw('box',0,bh*.5+.11,boxSize*.505,boxSize*.22,bh,.035,b[1],0,0,0,0,'#ffffff',1,.2,parent);draw('box',boxSize*.505,bh*.5+.11,0,.035,bh,boxSize*.22,b[1],0,0,0,0,'#ffffff',1,.15,parent);
  draw('torus',-boxSize*.16,y+.17,0,boxSize*.43,boxSize*.25,boxSize*.24,b[1],.15,0,.37,0,'#ffffff',1,.4,parent);draw('torus',boxSize*.16,y+.17,0,boxSize*.43,boxSize*.25,boxSize*.24,b[1],-.15,0,-.37,0,'#ffffff',1,.4,parent);draw('sphere',0,y+.19,0,boxSize*.23,.23,.32,b[1],0,0,0,0,'#ffffff',1,.4,parent);
- }else{draw('box',0,.17,0,1.61,.31,1.61,'#774f37',0,0,0,0,'#ffffff',1,.1,parent);draw('sphere',0,1.28,0,1.35,1.35,1.35,'#f2b653',0,0,0,0,'#ffffff',1,1,parent);draw('torus',0,1.92,0,.30,.20,.30,'#fdf0b3',0,0,.3,0,'#ffffff',1,.9,parent)}
+ }else{renderPet(chosenPet,ts)}
  renderTool(tools[active],ts);
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;p.vy-=dt*5.7;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.rx+=p.spin*dt;p.ry+=p.spin*.6*dt;if(p.y<.07){p.y=.07;p.vy=0;p.vx*=.85;p.vz*=.85}if(p.life<=0){particles.splice(i,1);continue}draw('box',p.x,p.y,p.z,p.s,.013,p.s*.68,p.color,p.rx,p.ry,0,0,'#ffffff',Math.min(1,p.life*2),.05)}
  for(const s of snow){s.y-=s.v*dt;s.x+=Math.sin(ts*.001+s.z)*.10*dt;if(s.y<.05)s.y=8.5;draw('sphere',s.x,s.y,s.z,s.s,s.s,s.s,'#ffffff',0,0,0,0,'#ffffff',.87)}
