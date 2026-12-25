@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#102922">
-<title>Operação Presente — Oficina de Natal</title>
+<title>Operação Presente</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fcf7e9;background:#0a1d1a;font-synthesis:none;--gold:#ffc979;--green:#143a32;--muted:#a6bbb0;--line:#ffffff1b}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;overflow-x:hidden}button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}button:focus-visible,input:focus-visible{outline:3px solid #f7b65a;outline-offset:3px}button:disabled{opacity:.46;cursor:not-allowed}button:active:not(:disabled){transform:translateY(1px)}
@@ -41,25 +41,96 @@ button{touch-action:pan-y} .config input{font-size:16px}
 .victory .primary{font-size:12px;white-space:nowrap;padding:10px 12px}
 .reward-preview{display:flex;flex-direction:column;gap:6px;margin-top:11px}.reward-preview label{font-size:11px;color:#a4b9ad}.reward-preview select{width:100%;padding:8px 10px;border-radius:8px;color:#e6f2e7;background:#081e17;border:1px solid #ffffff20;font:inherit;font-size:16px;touch-action:pan-y}
 @media(max-width:490px){.victory-inner{gap:9px;padding:10px 11px;width:100%}.victory h2{font-size:19px}.victory .primary{font-size:11px;padding:10px 9px}.victory-kicker{font-size:8px}}
+
+/* Interface limpa: jogo ocupa a janela; configurações só aparecem sob demanda. */
+body{background:#081a16}
+.app{width:100%;max-width:none;height:100dvh;min-height:370px;padding:10px 12px 12px;gap:0}
+.layout{display:block;flex:1;min-height:0}
+.play{display:flex;height:100%;gap:8px;min-height:0}
+.stage{flex:1;min-height:0;height:auto;border-radius:15px}
+.roulette{flex:none;padding:9px 11px;border-radius:12px;background:#102922}
+.play-actions{grid-template-columns:1.25fr 1.15fr .8fr .85fr;gap:8px}
+.play-actions button{min-height:45px}
+.live-action{background:#122e27;border-color:#819d8650;color:#e4eee1}
+.stage-bottom{right:60px;bottom:12px;left:13px}
+.stage-bottom .stage-hint{background:#102e277a;border:0;color:#dce8da;font-size:10px}
+.settings-trigger{position:absolute;z-index:5;bottom:12px;right:12px;width:39px;height:39px;display:grid;place-items:center;border:1px solid #e2f3e333;color:#edf4e7;border-radius:10px;background:#122b25a8;opacity:.72;transition:opacity .15s,background .15s;touch-action:manipulation}
+.settings-trigger:hover,.settings-trigger:focus-visible{opacity:1;background:#102c25}
+.stage.revealed .settings-trigger{top:12px;bottom:auto}
+.clean .app{height:100dvh;min-height:0;padding:0;gap:0}
+.clean .stage{width:100%;height:100dvh;min-height:0;border:0;border-radius:0}
+.clean .play{gap:0}
+.clean .settings-trigger{opacity:.19;background:#0e29243d;border-color:transparent}
+.clean .settings-trigger:hover,.clean .settings-trigger:focus-visible{opacity:1;background:#142e27;border-color:#e2f3e333}
+.settings-dialog{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid #8ea89944;border-radius:0;width:min(100%,480px);max-width:none;height:100dvh;max-height:none;color:#eff5e9;background:#102822;box-shadow:-18px 0 50px #0007;overflow:hidden}
+.settings-dialog::backdrop{background:#08171269;backdrop-filter:blur(2px)}
+.settings-shell{height:100%;display:flex;flex-direction:column;min-height:0}
+.settings-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;flex:none;border-bottom:1px solid #8ea8992d}
+.settings-header h1{margin:0;font-size:22px;letter-spacing:-.035em}
+.close-settings{width:36px;height:36px;border-radius:9px;color:#dfebe3;background:#2a463b;font-size:25px;line-height:1}
+.settings-content{overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 24px;min-height:0;flex:1;scrollbar-width:thin}
+.settings-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.settings-mode button{min-height:42px}
+.settings-section{margin:0 0 20px}
+.settings-section h2{margin:0 0 6px;font-size:16px;letter-spacing:-.02em}
+.settings-note{margin:0 0 15px;color:#b2c4b6;font-size:12px;line-height:1.5}
+.interaction-group{margin:0 0 16px}
+.interaction-group h3{font-size:12px;color:#e1e9dc;margin:0 0 8px;font-weight:750}
+.interaction-row{display:grid;grid-template-columns:minmax(0,1fr) 88px 61px;gap:6px;align-items:center;margin-bottom:6px}
+.interaction-row.special{grid-template-columns:minmax(0,1fr) 61px}
+.special-group h3:not(:first-child){margin-top:14px}
+.gift-name,.amount-wrap,.config-row input{min-width:0;width:100%;height:38px;background:#071d17;border:1px solid #95b09a3b;border-radius:7px;color:#edf4e8;font-size:16px;font-family:inherit}
+.gift-name{padding:7px 9px;font-size:16px}.gift-name::placeholder{color:#8ca69b;font-size:12px;opacity:1}
+.amount-wrap{display:flex;align-items:center;padding:0 4px 0 8px;gap:3px}
+.amount-wrap span{font-weight:900;flex:none;font-size:17px}
+.amount-wrap.increase span{color:#8fe1aa}.amount-wrap.decrease span{color:#f3b3a6}
+.amount-wrap input{width:100%;min-width:0;padding:5px 0;border:0;background:transparent;color:#f2f5e8;font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+.amount-wrap input::-webkit-inner-spin-button,.amount-wrap input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.amount-wrap input[type=number]{appearance:textfield}
+.test-action{height:38px;border:1px solid #95b09a40;background:#254c3e;border-radius:7px;font-size:11px;font-weight:800;color:#eaf3e7}
+.test-action:hover{background:#3d6855}
+.settings-feedback{min-height:16px;font-size:11px;color:#a8c8b0;margin:8px 0 0;line-height:1.35}
+.settings-feedback.warn{color:#ffd49b}
+.round-settings{border-top:1px solid #95b09a2b;padding-top:17px;margin-bottom:0}
+.round-settings .config{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.round-settings .config label{font-size:11px;color:#a4b9ad}
+.config-row{display:grid;grid-template-columns:1fr auto;gap:6px}
+.config-row input{flex:none;width:100%;padding:7px 9px}
+.config-row button{height:38px;padding:8px 12px;border-radius:7px}
+.reward-preview{margin-top:13px}
+@media(max-width:650px){.app{padding:6px 7px 8px}.play-actions{grid-template-columns:1fr 1fr;gap:6px}.play-actions .auto{grid-column:auto}.roulette{padding:7px}.play-actions button{min-height:40px;padding:8px 7px;font-size:12px}.stage{border-radius:11px}.stage-bottom .stage-hint{display:none}.settings-trigger{bottom:9px;right:9px;width:35px;height:35px}.settings-header{padding:13px 15px 11px}.settings-content{padding:13px 15px 20px}.settings-dialog{width:min(100%,450px)}.settings-mode button{font-size:12px}.interaction-row{grid-template-columns:minmax(0,1fr) 77px 57px}.interaction-row.special{grid-template-columns:minmax(0,1fr) 57px}}
+@media(pointer:coarse){.clean .settings-trigger{opacity:.48}}
+@media(prefers-reduced-motion:reduce){.settings-trigger{transition:none}}
 </style>
 </head>
 <body>
 <main class="app">
-<header class="top"><div class="brand"><div class="brandmark">🎁</div><div><small>Oficina de Natal</small><h1>Operação Presente</h1></div></div><div class="top-actions"><div class="pill"><i class="dot"></i> Simulador local</div><button class="small-btn" id="cleanBtn">▣ Modo live</button><button class="small-btn" id="fullscreenBtn">⛶ Tela cheia</button></div></header>
 <div class="layout"><section class="play">
 <div class="stage" id="stage"><canvas id="scene" aria-label="Cena tridimensional de um presente embrulhado em uma floresta de Natal"></canvas>
 <div class="hud"><div class="counter"><div class="kicker">Camadas restantes</div><div class="number"><strong id="remaining">10</strong><span>/ <span id="total">10</span></span></div><div class="progress"><i id="progress"></i></div></div><div class="tool-status"><span class="tool-icon" id="activeIcon">🧽</span><div><b id="activeMult">1,5×</b><small id="activeName">Esponja</small></div></div></div>
-<div class="stage-bottom"><div class="stage-hint"><em>ESPAÇO</em> • Raspar &nbsp; <em>R</em> • Sortear</div><div class="stage-hint" id="layerHint">Embalagem intacta</div></div>
+<div class="stage-bottom"><div class="stage-hint"><em>ESPAÇO</em> • Raspar &nbsp; <em>R</em> • Sortear</div><div class="spin-a11y" id="layerHint">Embalagem intacta</div></div>
+<button class="settings-trigger" id="settingsBtn" aria-label="Abrir configurações" title="Configurações" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/><path d="m19.4 15 .15.25a1.65 1.65 0 0 1-.25 2.05l-.06.06a1.64 1.64 0 0 1-2.05.25l-.25-.15a1.65 1.65 0 0 0-2.45 1.42V19a1.65 1.65 0 0 1-1.65 1.65h-.08A1.65 1.65 0 0 1 11.1 19v-.2a1.65 1.65 0 0 0-2.45-1.42l-.25.15a1.65 1.65 0 0 1-2.05-.25l-.06-.06a1.65 1.65 0 0 1-.25-2.05l.15-.25a1.65 1.65 0 0 0-1.42-2.45h-.2a1.65 1.65 0 0 1-1.65-1.65v-.08a1.65 1.65 0 0 1 1.65-1.65h.2a1.65 1.65 0 0 0 1.42-2.45l-.15-.25a1.65 1.65 0 0 1 .25-2.05l.06-.06a1.65 1.65 0 0 1 2.05-.25l.25.15a1.65 1.65 0 0 0 2.45-1.42v-.2A1.65 1.65 0 0 1 12.75 1h.08a1.65 1.65 0 0 1 1.65 1.65v.2a1.65 1.65 0 0 0 2.45 1.42l.25-.15a1.65 1.65 0 0 1 2.05.25l.06.06a1.65 1.65 0 0 1 .25 2.05l-.15.25a1.65 1.65 0 0 0 1.42 2.45h.2a1.65 1.65 0 0 1 1.65 1.65v.08a1.65 1.65 0 0 1-1.65 1.65h-.2A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-.2 1) scale(.97)"/></svg></button>
 <div class="roulette-overlay" id="rouletteOverlay" aria-hidden="true"><span id="spinStatus" class="spin-a11y" aria-live="polite">Ferramenta equipada</span><div class="carousel" id="carousel"><div class="track" id="track"></div><div class="marker"></div></div></div><div class="toast" id="toast" role="status"></div><div class="victory" id="victory" hidden><div class="victory-inner"><div class="victory-copy"><div class="victory-kicker" id="rewardKicker">Presente revelado</div><h2 id="rewardName">Bichinho encontrado!</h2><p class="rarity" id="rewardRarity"></p></div><button class="primary" id="again">Novo presente</button></div></div></div>
-<div class="roulette"><div class="play-actions"><button class="primary" id="scrape">Raspar presente</button><button class="secondary" id="spin">Sortear ferramenta</button><button class="secondary auto" id="auto"><i class="led"></i> Auto: não</button></div></div>
+<div class="roulette"><div class="play-actions"><button class="primary" id="scrape">Raspar presente</button><button class="secondary" id="spin">Sortear ferramenta</button><button class="secondary auto" id="auto"><i class="led"></i> Auto: não</button><button class="secondary live-action" id="cleanBtn">Modo live</button></div></div>
 </section>
-<aside class="side">
-<section class="panel"><h2>Progresso da live</h2><p class="sub">Acompanhe o desafio em tempo real.</p><div class="stats"><div class="stat"><small>Removidas</small><strong id="removed">0</strong></div><div class="stat"><small>Sorteios</small><strong id="rolls">0</strong></div><div class="stat"><small>Raspagens</small><strong id="hits">0</strong></div><div class="stat"><small>Presentes abertos</small><strong id="wins">0</strong></div></div></section>
-<section class="panel"><h2>Interações da live</h2><p class="sub">Teste os efeitos antes de conectar uma transmissão.</p><div class="gift-list"><button class="gift" data-event="rose"><span class="gift-icon">🌹</span><span><b>Rosa</b><small>Raspar com ferramenta atual</small></span><span class="effect">1 ação</span></button><button class="gift" data-event="roll"><span class="gift-icon">🎲</span><span><b>Sorteio</b><small>Nova ferramenta aleatória</small></span><span class="effect">Girar</span></button><button class="gift" data-event="ice"><span class="gift-icon">❄️</span><span><b>Nevasca</b><small>Adiciona embalagem</small></span><span class="effect">+10</span></button><button class="gift" data-event="rocket"><span class="gift-icon">🚀</span><span><b>Foguete</b><small>Remove camadas extras</small></span><span class="effect">−25</span></button><button class="gift" data-event="reset"><span class="gift-icon">🎁</span><span><b>Novo presente</b><small>Recomeça o desafio</small></span><span class="effect">Reset</span></button></div><form class="config" id="config"><input id="startLayers" type="number" min="1" max="99999" step="1" value="10" aria-label="Quantidade inicial de camadas"><button>Aplicar</button></form><div class="reward-preview"><label for="testReward">Recompensa de teste</label><select id="testReward"><option value="random">Aleatória (normal)</option><option value="0">Ursinho • Comum</option><option value="1">Coelho • Incomum</option><option value="2">Pinguim • Raro</option><option value="3">Raposa • Épico</option><option value="4">Urso polar • Lendário</option><option value="5">Dragão dourado • Mítico</option></select></div></section>
-<section class="panel event-panel"><h2>Atividade</h2><div class="log" id="log" aria-live="polite"></div></section>
-</aside></div>
-<footer class="footer"><span><b>Operação Presente</b> • Jogo interativo original</span><span>Modo de testes • Sem conexão TikTok ativa</span></footer>
-</main><button class="exit-clean" id="exitClean">Sair do modo live (Esc)</button>
+</div></main>
+<dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+ <div class="settings-shell">
+  <header class="settings-header"><h1 id="settingsTitle">Configurações</h1><button id="closeSettings" class="close-settings" type="button" aria-label="Fechar configurações">×</button></header>
+  <div class="settings-content">
+   <div class="settings-mode"><button id="settingsLiveBtn" class="secondary" type="button">Ativar modo live</button><button id="settingsAuto" class="secondary auto" type="button"><i class="led"></i> Auto: não</button></div>
+   <section class="settings-section"><h2>Interações da live</h2><p class="settings-note">Configure os efeitos e, se quiser, associe um nome de presente. A conexão com o TikTok ainda não está ativa.</p>
+    <div class="interaction-group"><h3>Adicionar camadas</h3><div class="interaction-row"><input id="name-increase1" class="gift-name" maxlength="80" aria-label="Nome do presente: Aumentar 1" placeholder="Nome do presente"><div class="amount-wrap increase"><span>+</span><input id="amount-increase1" type="number" inputmode="numeric" min="1" max="99999" step="1" value="5" aria-label="Camadas: Aumentar 1"></div><button type="button" class="test-action" data-test-action="increase1">Testar</button></div><div class="interaction-row"><input id="name-increase2" class="gift-name" maxlength="80" aria-label="Nome do presente: Aumentar 2" placeholder="Nome do presente"><div class="amount-wrap increase"><span>+</span><input id="amount-increase2" type="number" inputmode="numeric" min="1" max="99999" step="1" value="10" aria-label="Camadas: Aumentar 2"></div><button type="button" class="test-action" data-test-action="increase2">Testar</button></div><div class="interaction-row"><input id="name-increase3" class="gift-name" maxlength="80" aria-label="Nome do presente: Aumentar 3" placeholder="Nome do presente"><div class="amount-wrap increase"><span>+</span><input id="amount-increase3" type="number" inputmode="numeric" min="1" max="99999" step="1" value="25" aria-label="Camadas: Aumentar 3"></div><button type="button" class="test-action" data-test-action="increase3">Testar</button></div></div>
+    <div class="interaction-group"><h3>Remover camadas</h3><div class="interaction-row"><input id="name-decrease1" class="gift-name" maxlength="80" aria-label="Nome do presente: Diminuir 1" placeholder="Nome do presente"><div class="amount-wrap decrease"><span>−</span><input id="amount-decrease1" type="number" inputmode="numeric" min="1" max="99999" step="1" value="1" aria-label="Camadas: Diminuir 1"></div><button type="button" class="test-action" data-test-action="decrease1">Testar</button></div><div class="interaction-row"><input id="name-decrease2" class="gift-name" maxlength="80" aria-label="Nome do presente: Diminuir 2" placeholder="Nome do presente"><div class="amount-wrap decrease"><span>−</span><input id="amount-decrease2" type="number" inputmode="numeric" min="1" max="99999" step="1" value="5" aria-label="Camadas: Diminuir 2"></div><button type="button" class="test-action" data-test-action="decrease2">Testar</button></div><div class="interaction-row"><input id="name-decrease3" class="gift-name" maxlength="80" aria-label="Nome do presente: Diminuir 3" placeholder="Nome do presente"><div class="amount-wrap decrease"><span>−</span><input id="amount-decrease3" type="number" inputmode="numeric" min="1" max="99999" step="1" value="10" aria-label="Camadas: Diminuir 3"></div><button type="button" class="test-action" data-test-action="decrease3">Testar</button></div></div>
+    <div class="interaction-group special-group"><h3>Sortear ferramenta</h3><div class="interaction-row special"><input id="name-spin" class="gift-name" maxlength="80" aria-label="Nome do presente: sortear ferramenta" placeholder="Nome do presente"><button type="button" class="test-action" data-test-action="spin">Testar</button></div>
+    <h3>Abrir presente instantaneamente</h3><div class="interaction-row special"><input id="name-open" class="gift-name" maxlength="80" aria-label="Nome do presente: abrir instantaneamente" placeholder="Nome do presente"><button type="button" class="test-action" data-test-action="open">Testar</button></div></div>
+    <p class="settings-feedback" id="settingsFeedback" role="status">Configurações salvas neste navegador.</p>
+   </section>
+   <section class="settings-section round-settings"><h2>Presente de teste</h2><form class="config" id="config"><label for="startLayers">Camadas iniciais</label><div class="config-row"><input id="startLayers" type="number" min="1" max="99999" step="1" value="10"><button type="submit">Novo presente</button></div></form>
+    <div class="reward-preview"><label for="testReward">Recompensa de teste</label><select id="testReward"><option value="random">Aleatória (normal)</option><option value="0">Ursinho • Comum</option><option value="1">Coelho • Incomum</option><option value="2">Pinguim • Raro</option><option value="3">Raposa • Épico</option><option value="4">Urso polar • Lendário</option><option value="5">Dragão dourado • Mítico</option></select></div>
+   </section>
+  </div>
+ </div>
+</dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -86,15 +157,29 @@ function choosePet(){const val=$('testReward').value;petPreview=/^[0-5]$/.test(v
 function revealPet(){chosenPet=choosePet();petShowAt=performance.now();$('stage').classList.add('revealed');$('victory').style.setProperty('--pet-accent',chosenPet.color);$('rewardKicker').textContent=petPreview?'Prévia de teste':'Presente revelado';$('rewardName').textContent=chosenPet.name;$('rewardRarity').textContent=chosenPet.rarity+(petPreview?' • teste': ' • '+chosenPet.weight+'% de chance');emitPetConfetti(chosenPet.color);log(chosenPet.icon+' '+chosenPet.name+' • '+chosenPet.rarity);}
 const fmt=n=>n.toLocaleString('pt-BR');
 const mult=t=>fmt(t.mult)+'×';
-let initial=10,remaining=10,maxLayers=10,removed=0,hits=0,rolls=0,wins=0,active=0,carry=0,spinning=false,auto=false,scrapeUntil=0,shakeUntil=0,round=0,toastTimer=0,spinAnimation=0,lastAuto=0,winning=false,overlayTimer=0,nextRollAt=0;
+const interactionDefs=[
+ {id:'increase1',kind:'increase',amount:5},{id:'increase2',kind:'increase',amount:10},{id:'increase3',kind:'increase',amount:25},
+ {id:'decrease1',kind:'decrease',amount:1},{id:'decrease2',kind:'decrease',amount:5},{id:'decrease3',kind:'decrease',amount:10},
+ {id:'spin',kind:'spin'},{id:'open',kind:'open'}
+];
+const settingsKey='presente-settings-v1',clampLayers=(n,fallback=10)=>Math.max(1,Math.min(99999,Math.floor(Number(n)||fallback)));
+let saved={};try{saved=JSON.parse(localStorage.getItem(settingsKey)||'{}')||{}}catch{}
+let initialLayers=clampLayers(saved.initialLayers,10);
+const interactionSettings=interactionDefs.map(d=>{const prev=Array.isArray(saved.interactions)?saved.interactions.find(x=>x&&x.id===d.id):null;return {...d,name:typeof prev?.name==='string'?prev.name.trim().slice(0,80):'',...(d.amount?{amount:clampLayers(prev?.amount,d.amount)}:{})}});
+const nameKey=name=>String(name||'').trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+function persistSettings(){try{localStorage.setItem(settingsKey,JSON.stringify({initialLayers,interactions:interactionSettings.map(({id,name,amount})=>({id,name,amount}))}));return true}catch{return false}}
+function renderSettings(){for(const slot of interactionSettings){$('name-'+slot.id).value=slot.name;if(slot.amount)$('amount-'+slot.id).value=slot.amount}$('startLayers').value=initialLayers}
+function readSettings(){for(const slot of interactionSettings){slot.name=$('name-'+slot.id).value.trim().slice(0,80);if(slot.amount){slot.amount=clampLayers($('amount-'+slot.id).value,slot.amount);$('amount-'+slot.id).value=slot.amount}}const names=interactionSettings.map(x=>nameKey(x.name)).filter(Boolean),duplicate=new Set(names).size!==names.length,ok=persistSettings();$('settingsFeedback').classList.toggle('warn',duplicate||!ok);$('settingsFeedback').textContent=duplicate?'Há nomes repetidos. Use nomes diferentes para evitar conflitos.':ok?'Configurações salvas neste navegador.':'Configurações disponíveis só nesta sessão.'}
+let initial=initialLayers,remaining=initialLayers,maxLayers=initialLayers,removed=0,hits=0,rolls=0,wins=0,active=0,carry=0,spinning=false,auto=false,scrapeUntil=0,shakeUntil=0,round=0,toastTimer=0,spinAnimation=0,lastAuto=0,winning=false,overlayTimer=0,nextRollAt=0;
 let queuedHits=0, queuedRolls=0;
 const track=$('track'),slotWidth=97;
 const weighted=()=>{let x=Math.random()*100;for(let i=0;i<tools.length;i++){x-=tools[i].weight;if(x<0)return i}return 5};
 function makeSlots(list){track.replaceChildren(...list.map(i=>{const t=tools[i],e=document.createElement('div');e.className='slot';e.dataset.tier=i;e.innerHTML='<span>'+t.icon+'</span><b>'+mult(t)+'</b>';return e}))}
 function trackAt(index){track.style.transform='translateX('+(-index*slotWidth-45)+'px)'}
 function idleTrack(){makeSlots(Array.from({length:17},(_,i)=>i===8?active:(i+active+4)%tools.length));trackAt(8)}
-function log(message){const el=document.createElement('div');el.className='log-item';const tm=document.createElement('time');tm.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});const msg=document.createElement('span');msg.textContent=message;el.append(tm,msg);$('log').prepend(el);while($('log').children.length>30)$('log').lastChild.remove()}
-function update(){const t=tools[active];$('remaining').textContent=fmt(remaining);$('total').textContent=fmt(maxLayers);$('removed').textContent=fmt(removed);$('hits').textContent=fmt(hits);$('rolls').textContent=fmt(rolls);$('wins').textContent=fmt(wins);$('activeIcon').textContent=spinning?'🎲':t.icon;$('activeMult').textContent=spinning?'...':mult(t);$('activeName').textContent=spinning?'Sorteando':t.name;$('progress').style.width=(100*(1-remaining/maxLayers)).toFixed(2)+'%';$('layerHint').textContent=remaining===0?'Presente aberto':remaining===maxLayers?'Embalagem intacta':Math.floor(100*(1-remaining/maxLayers))+'% desembrulhado';$('scrape').disabled=spinning||winning;$('spin').disabled=spinning||winning;$('auto').classList.toggle('on',auto);$('auto').innerHTML='<i class="led"></i> Auto: '+(auto?'sim':'não')}
+const recentActivity=[];
+function log(message){recentActivity.unshift({time:new Date().toISOString(),message:String(message)});if(recentActivity.length>30)recentActivity.pop()}
+function update(){const t=tools[active];$('remaining').textContent=fmt(remaining);$('total').textContent=fmt(maxLayers);$('activeIcon').textContent=spinning?'🎲':t.icon;$('activeMult').textContent=spinning?'...':mult(t);$('activeName').textContent=spinning?'Sorteando':t.name;$('progress').style.width=(100*(1-remaining/maxLayers)).toFixed(2)+'%';$('layerHint').textContent=remaining===0?'Presente aberto':remaining===maxLayers?'Embalagem intacta':Math.floor(100*(1-remaining/maxLayers))+'% desembrulhado';$('scrape').disabled=spinning||winning;$('spin').disabled=spinning||winning;for(const id of ['auto','settingsAuto']){const btn=$(id);btn.classList.toggle('on',auto);btn.innerHTML='<i class="led"></i> Auto: '+(auto?'sim':'não');btn.setAttribute('aria-pressed',String(auto));btn.disabled=winning}}
 function showToast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),610)}
 function showRoulette(){clearTimeout(overlayTimer);$('rouletteOverlay').classList.add('visible');$('rouletteOverlay').setAttribute('aria-hidden','false')}
 function hideRoulette(){clearTimeout(overlayTimer);$('rouletteOverlay').classList.remove('visible');$('rouletteOverlay').setAttribute('aria-hidden','true')}
@@ -128,9 +213,40 @@ function spin(){
 function reduceLayers(amount,source){if(winning||remaining===0)return 0;const n=Math.min(remaining,amount);remaining-=n;removed+=n;shakeUntil=performance.now()+230;scrapeUntil=performance.now()+520;emitPaper(Math.min(38,8+n*2));showToast('−'+fmt(n));update();if(remaining===0){winning=true;wins++;auto=false;queuedHits=queuedRolls=0;nextRollAt=0;spinning=false;spinAnimation++;hideRoulette();revealPet();update();let stamp=round;setTimeout(()=>{if(round===stamp&&winning)$('victory').hidden=false},750)}return n}
 function scrape(){if(winning)return;if(spinning){queuedHits=Math.min(queuedHits+1,300);return}hideRoulette();if(performance.now()<scrapeUntil-130){queuedHits=Math.min(queuedHits+1,300);return}hits++;carry+=tools[active].mult;let amount=Math.floor(carry);carry-=amount;reduceLayers(amount,'raspagem')}
 function reset(value=initial){initial=Math.max(1,Math.min(99999,Math.floor(Number(value)||10)));remaining=maxLayers=initial;round++;carry=0;removed=0;hits=0;rolls=0;active=0;spinning=winning=auto=false;queuedHits=queuedRolls=0;nextRollAt=0;lastAuto=performance.now();spinAnimation++;hideRoulette();scrapeUntil=shakeUntil=0;particles.length=0;chosenPet=null;petShowAt=0;petPreview=false;$('stage').classList.remove('revealed');$('victory').hidden=true;$('startLayers').value=initial;$('spinStatus').textContent='Ferramenta equipada';idleTrack();update();log('🎁 Novo presente: '+fmt(initial)+' camadas')}
-function eventAction(type,quantity=1,user='Simulação'){const n=Math.max(1,Math.min(100,Math.floor(Number(quantity)||1)));switch(type){case 'rose':if(winning)return;queuedHits=Math.min(300,queuedHits+n-1);scrape();log('🌹 '+user+' • '+n+' raspagem(ns)');break;case 'roll':if(winning)return;queuedRolls=Math.min(50,queuedRolls+n-1);spin();break;case 'ice':if(winning)return;const add=Math.min(99999-remaining,n*10);remaining+=add;maxLayers=Math.max(maxLayers,remaining);showToast('+'+fmt(add));update();log('❄️ '+user+' • +'+fmt(add)+' camadas');break;case 'rocket':if(winning)return;const removedNow=reduceLayers(n*25,'foguete');log('🚀 '+user+' • −'+fmt(removedNow)+' camadas');break;case 'reset':reset();break}}
-window.PresenteLive=Object.freeze({dispatch:eventAction,getState:()=>({initial,remaining,maxLayers,removed,hits,rolls,wins,active:tools[active].name,multiplier:tools[active].mult,spinning,winning,auto,reward:chosenPet?{name:chosenPet.name,rarity:chosenPet.rarity,chance:chosenPet.weight,preview:petPreview}:null})});
-$('scrape').onclick=scrape;$('spin').onclick=spin;$('auto').onclick=()=>{if(!winning){auto=!auto;update()}};$('again').onclick=()=>reset();$('config').onsubmit=e=>{e.preventDefault();reset($('startLayers').value)};document.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>eventAction(b.dataset.event));$('cleanBtn').onclick=()=>document.body.classList.add('clean');$('exitClean').onclick=()=>document.body.classList.remove('clean');$('fullscreenBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else document.body.classList.add('clean')}catch{document.body.classList.add('clean')}};window.addEventListener('keydown',e=>{if(e.target.matches('input,button,textarea,select'))return;if(e.code==='Space'){e.preventDefault();scrape()}if(e.key.toLowerCase()==='r')spin();if(e.key==='Escape')document.body.classList.remove('clean')});$('scene').addEventListener('pointerdown',e=>{if(e.isPrimary!==false)scrape()});
+function addLayers(amount,user){if(winning)return false;const add=Math.min(99999-remaining,Math.max(0,amount));if(!add)return false;remaining+=add;maxLayers=Math.max(maxLayers,remaining);showToast('+'+fmt(add));update();log(user+' • +'+fmt(add)+' camadas');return true}
+function eventAction(type,quantity=1,user='Teste'){
+ const n=Math.max(1,Math.min(100,Math.floor(Number(quantity)||1)));
+ if(type==='reset'){reset();return true}
+ if(winning)return false;
+ const slot=interactionSettings.find(x=>x.id===type);
+ if(slot?.kind==='increase')return addLayers(n*slot.amount,user);
+ if(slot?.kind==='decrease'){const removedNow=reduceLayers(n*slot.amount,type);log(user+' • −'+fmt(removedNow)+' camadas');return removedNow>0}
+ if(slot?.kind==='open'){reduceLayers(remaining,type);return true}
+ if(slot?.kind==='spin'||type==='roll'){queuedRolls=Math.min(50,queuedRolls+n-1);spin();return true}
+ // Backward-compatible controls for earlier bridge scripts; no fixed gift names appear in the UI.
+ if(type==='rose'){queuedHits=Math.min(300,queuedHits+n-1);scrape();return true}
+ if(type==='ice')return addLayers(n*10,user);
+ if(type==='rocket')return reduceLayers(n*25,type)>0;
+ return false
+}
+function dispatchGift(name,quantity=1,user='Espectador'){const key=nameKey(name);if(!key)return false;const matches=interactionSettings.filter(x=>nameKey(x.name)===key);return matches.length===1?eventAction(matches[0].id,quantity,user):false}
+window.PresenteLive=Object.freeze({dispatch:eventAction,dispatchGift,getInteractions:()=>interactionSettings.map(s=>({...s})),getActivity:()=>recentActivity.map(x=>({...x})),getState:()=>({initial,remaining,maxLayers,removed,hits,rolls,wins,active:tools[active].name,multiplier:tools[active].mult,spinning,winning,auto,reward:chosenPet?{name:chosenPet.name,rarity:chosenPet.rarity,chance:chosenPet.weight,preview:petPreview}:null})});
+const settingsDialog=$('settingsDialog');
+function setLiveMode(enabled){document.body.classList.toggle('clean',enabled);$('cleanBtn').setAttribute('aria-pressed',String(enabled));$('settingsLiveBtn').textContent=enabled?'Sair do modo live':'Ativar modo live'}
+function openSettings(){if(!settingsDialog.open){renderSettings();settingsDialog.showModal();$('closeSettings').focus()}}
+function closeSettings(){if(settingsDialog.open)settingsDialog.close()}
+function toggleAuto(){if(!winning){auto=!auto;if(auto&& !spinning)lastAuto=performance.now()-600;update()}}
+$('scrape').onclick=scrape;$('spin').onclick=spin;$('auto').onclick=toggleAuto;$('settingsAuto').onclick=toggleAuto;$('again').onclick=()=>reset();
+$('settingsBtn').onclick=openSettings;$('closeSettings').onclick=closeSettings;$('cleanBtn').onclick=()=>setLiveMode(true);
+$('settingsLiveBtn').onclick=()=>{setLiveMode(!document.body.classList.contains('clean'));closeSettings()};
+settingsDialog.addEventListener('click',e=>{if(e.target===settingsDialog)closeSettings()});
+settingsDialog.addEventListener('close',()=>{$('settingsBtn').focus({preventScroll:true})});
+for(const slot of interactionSettings){$('name-'+slot.id).addEventListener('change',readSettings);if(slot.amount)$('amount-'+slot.id).addEventListener('change',readSettings)}
+document.querySelectorAll('[data-test-action]').forEach(b=>b.onclick=()=>{readSettings();closeSettings();eventAction(b.dataset.testAction,1,'Teste')});
+$('config').onsubmit=e=>{e.preventDefault();readSettings();initialLayers=clampLayers($('startLayers').value,10);persistSettings();reset(initialLayers);closeSettings()};
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(settingsDialog.open){e.preventDefault();closeSettings()}else setLiveMode(false);return}if(settingsDialog.open||e.target.matches('input,button,textarea,select'))return;if(e.code==='Space'){e.preventDefault();scrape()}if(e.key.toLowerCase()==='r')spin()});
+$('scene').addEventListener('pointerdown',e=>{if(e.isPrimary!==false)scrape()});
+renderSettings();setLiveMode(false);
 // Bloqueia zoom acidental, inclusive gestos Safari, sem impedir rolagem vertical.
 const stopZoom=e=>{if(e.cancelable)e.preventDefault()};
 for(const event of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(event,stopZoom,{passive:false});
