@@ -161,7 +161,7 @@ body{background:#081a16}
 @media(max-width:490px){.top-lista{left:10px;top:calc(var(--sat) + 147px);width:168px;padding:6px 7px 4px}.top-lista .linha{padding:3px 1px;gap:6px}.top-lista .linha .carinha{width:29px;height:29px}.top-lista .linha em{width:18px;font-size:13px}.top-lista .linha b{font-size:12px}.top-lista .linha span{font-size:10.5px}.indice-novo{left:122px;top:calc(var(--sat) + 104px);right:10px;font-size:12px;line-height:20px;width:fit-content}.stage.revealed:not(.voando) .top-lista{opacity:0}}
 /* iPhone: faixa sólida no topo para o sistema não embaçar a página */
 :root{--sat:env(safe-area-inset-top)}.faixa-ios{display:none}
-@supports(-webkit-touch-callout:none){:root{--sat:max(env(safe-area-inset-top),16px)}.faixa-ios{display:block;position:fixed;z-index:20;top:0;left:0;right:0;height:6px;background-color:#b1a2bc;pointer-events:none}.no-cofre .faixa-ios{background-color:#101a2b}}
+@supports(-webkit-touch-callout:none){:root{--sat:max(env(safe-area-inset-top),16px)}.faixa-ios{display:block;position:fixed;z-index:20;top:0;left:0;right:0;height:6px;background-color:#8474ad;pointer-events:none}.no-cofre .faixa-ios{background-color:#101a2b}}
 /* Vitrine: pódio e prateleiras */
 .cofre{position:absolute;inset:0;z-index:7;background:radial-gradient(ellipse 90% 46% at 50% 17%,#37456b 0,#1b2740 48%,#101a2b 100%);color:#f6f3ea;animation:surge .22s ease-out}.cofre[hidden],.detalhe[hidden]{display:none}@keyframes surge{from{opacity:0}}
 #fecharIndice{position:absolute;z-index:3;right:14px;top:calc(var(--sat) + 14px);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#ffffff1c;color:#fff}
@@ -176,6 +176,12 @@ body{background:#081a16}
 .detalhe{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--cor) 34%,#16213a),#0d1524 68%);animation:surge .2s ease-out}.detalhe .palco{width:min(78vw,46vh,420px)}.detalhe .palco img{animation:estala .4s cubic-bezier(.2,1.5,.4,1)}.detalhe em{font-style:normal;font-weight:900;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--rar);margin-top:16px}.detalhe b{font-size:32px;line-height:1.15;font-weight:900;letter-spacing:-.02em}.detalhe .num{font-size:27px}.detalhe small{font-size:16px;color:#dbe2ee;margin-top:5px}.detalhe .fim{font-size:14px;color:#a9b5ca}
 @media(max-width:490px){.vaga{aspect-ratio:1/.9}.prateleiras{grid-template-columns:repeat(3,1fr)}.peca .palco{padding:0 6%;aspect-ratio:1/.9}.peca b{font-size:12.5px;letter-spacing:-.01em}.podio b{font-size:13px}.p1 b{font-size:16px}.podio small{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){.cofre,.detalhe,.detalhe .palco img{animation:none}}
+/* Ranking do tamanho do texto */
+.hud{z-index:2}.podio b{height:36px;display:grid;place-items:center;line-height:1.12}.podio .num{height:24px;line-height:24px}.podio small{height:17px}.vitrines .podio b,.vitrines .peca b{white-space:normal;overflow:visible;text-wrap:balance}
+.top-lista{width:max-content;max-width:min(300px,calc(100% - 32px))}.top-lista .linha div{flex:0 1 auto}
+@media(max-width:490px){.top-lista{width:max-content;max-width:calc(100% - 100px)}}
+/* iPhone: o céu continua atrás da hora e da bateria */
+@supports(-webkit-touch-callout:none){.stage::before{content:"";position:absolute;z-index:1;top:0;left:0;right:0;height:120px;background:linear-gradient(180deg,#8474ad 0 6px,color-mix(in srgb,#8474ad 82%,transparent) 26px,color-mix(in srgb,#8474ad 30%,transparent) 74px,transparent);pointer-events:none}.no-cofre .faixa-ios{background-color:#1d2942}.cofre::before{content:"";position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(180deg,#1d2942 6px,transparent);pointer-events:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -920,14 +926,14 @@ const FULL=[];for(const x of [-1.24,1.24])for(const y of [.36,2.65])for(const z 
 let retrato=false,W=0,H=0,camBase=V(),alvo=V(0,1.38,0),tanH=1,dist=7,direita=V(),frente=V(),repouso=V(),escalaBraco=1,ombro=V();
 const chao=(nx,d)=>{const p=V(0,0,0).addScaledVector(frente,d).addScaledVector(direita,nx*(dist+d)*tanH);p.y=alt(p.x,p.z);return p};
 function enquadrar(w,h){W=w;H=h;const asp=w/h;retrato=asp<1;camera.aspect=asp;const fov=asp<.72?.90:asp<1?.85:.83;camera.fov=fov*180/Math.PI;camera.clearViewOffset();camera.updateProjectionMatrix();
- if(retrato){alvo.set(0,1.5,0);const d=V(3.05,1.95,5.9).normalize();let a=4,b=30;for(let i=0;i<26;i++){const m=(a+b)/2;camera.position.copy(alvo).addScaledVector(d,m);camera.lookAt(alvo);camera.updateMatrixWorld();let mx=0,my=0;for(const p of FULL){const q=p.clone().project(camera);mx=Math.max(mx,Math.abs(q.x));my=Math.max(my,Math.abs(q.y))}(mx>.84||my>.66)?a=m:b=m}dist=b;camBase.copy(alvo).addScaledVector(d,dist);
+ if(retrato){alvo.set(0,1.5,0);const d=V(3.05,1.95,5.9).normalize();let a=4,b=30;for(let i=0;i<26;i++){const m=(a+b)/2;camera.position.copy(alvo).addScaledVector(d,m);camera.lookAt(alvo);camera.updateMatrixWorld();let mx=0,my=0;for(const p of FULL){const q=p.clone().project(camera);mx=Math.max(mx,Math.abs(q.x));my=Math.max(my,Math.abs(q.y))}(mx>.69||my>.60)?a=m:b=m}dist=b;camBase.copy(alvo).addScaledVector(d,dist);
   camera.setViewOffset(w,h,w*.035,-h*(asp<.72?.075:.05),w,h)}
  else{alvo.set(0,1.38,0);camBase.set(3.75,3.05,6.3);dist=camBase.distanceTo(alvo)}
  camera.position.copy(camBase);camera.lookAt(alvo);camera.updateMatrixWorld();camera.updateProjectionMatrix();
  tanH=Math.tan(fov/2)*asp;frente.copy(alvo).sub(camBase).setY(0).normalize();direita.crossVectors(frente,V(0,1,0)).normalize();
  // braço: posição de repouso em coordenadas de tela
  const prof=retrato?Math.max(dist-3.6,dist*.56):dist-1.75,tv=Math.tan(fov/2),em=(nx,ny,z)=>V(nx*z*tv*asp,ny*z*tv,-z);
- if(retrato){repouso=em(.78,-.50,prof);ombro=em(1.30,-1.9,prof*.80);escalaBraco=prof*tanH*2*.25/.86}
+ if(retrato){repouso=em(.78,-.50,prof);ombro=em(1.16,-1.75,prof*.56);escalaBraco=prof*tanH*2*.25/.86}
  else{repouso=em(.40,-.36,prof);ombro=em(1.35,-1.7,prof*.6);escalaBraco=.98}
  // cenário colocado pela tela, para nada ficar fora do quadro
  const T=retrato?[[-.92,4.6,5.2],[.98,5.6,6.2],[-.30,8.6,6.0],[.42,9.6,7.2],[-1.0,10,8],[.95,12,9],[.08,13,7.4],[-.62,14,9],[.66,17,9.5],[-.15,19,9],[-1.1,20,10],[.35,23,10],[1.1,24,11]]
