@@ -1042,10 +1042,13 @@ const silMat=new THREE.MeshBasicMaterial({color:'#414858'});let silAtiva=false,o
 function silhueta(g,on){g.traverse(m=>{if(!m.isMesh)return;const pelo=m.geometry.isInstancedBufferGeometry;if(on){if(!m.userData.antesSil)m.userData.antesSil=m.material;m.material=silMat;if(pelo)m.visible=false}else if(m.userData.antesSil){m.material=m.userData.antesSil;m.userData.antesSil=null;if(pelo)m.visible=nivel>=2&&!m.userData.semPelo}})}
 function prepararSil(escolhido){const o=rewards.map(r=>r.kind);for(let i=5;i>0;i--){const j=Math.floor(rng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}const F=auto?11:17,a=o.indexOf(escolhido);[o[F%6],o[a]]=[o[a],o[F%6]];ordemSil=o;ordemSil.F=F;silIdx=-1;silAtiva=true;coroa.visible=false;for(const x of o)silhueta(bicho(x),true)}
 function pararSil(){if(!silAtiva)return;silAtiva=false;for(const k in zoo){silhueta(zoo[k],false);zoo[k].visible=false}}
-function rodarSil(ms,t,esc,yaw){const F=ordemSil.F,u=clamp((ms-850)/(tempoPara-850),0,1),fase=-1.2+(F+1.2)*(1-Math.pow(1-u,2.15)),h=smooth(ms,tempoPara,tempoPara+160),sobe=smooth(ms,850,1250),c=Math.round(fase);
+// Uma silhueta só, parada no centro: a forma troca rápido, vai freando e trava no escolhido
+let silT=0;
+function rodarSil(ms,t,esc,yaw){const F=ordemSil.F,u=clamp((ms-850)/(tempoPara-850),0,1),c=u>=1?F:Math.min(F-1,Math.floor(F*(1-Math.pow(1-u,2.15)))),h=smooth(ms,tempoPara,tempoPara+160),sobe=smooth(ms,850,1150);
+ if(c!==silIdx){silIdx=c;silT=ms;som('tique');if(c===F)som('pouso')}
+ const p=clamp((ms-silT)/150,0,1),pulo=(1-p)*(1-p);
  for(const k in zoo)zoo[k].visible=false;
- for(let j=Math.max(0,c-2);j<=c+2;j++){const k=ordemSil[j%6],g=zoo[k],x=(j-fase)*1.95,a=Math.abs(x),q=(j===F&&h>0?1+.045*Math.sin(t*34)*h:(1-.34*Math.min(1,a/1.95))*(j===F?1:1-h))*sobe;if(q<.02)continue;g.visible=true;g.position.copy(direita).multiplyScalar(x).addScaledVector(frente,a*.45);g.position.y=.36+Math.abs(Math.sin((j-fase)*Math.PI))*.16;g.scale.setScalar(esc*q);g.rotation.y=yaw;animarBicho(g,k,0,t)}
- if(c!==silIdx&&c>=0&&ms<tempoPara+40){silIdx=c;som('tique');som('pouso')}
+ const k=ordemSil[c%6],g=zoo[k];g.visible=true;g.position.set(0,.36,0);const q=esc*sobe*(1+.045*Math.sin(t*34)*h);g.scale.set(q*(1+pulo*.10),q*(1-pulo*.13),q*(1+pulo*.10));g.rotation.y=yaw;animarBicho(g,k,0,t);
  if(ms>=tempoPara&&!rufou){rufou=true;som('rufar',(tempoRev-tempoPara)/1000)}}
 // cor da festa: não entrega o bichinho nem a mutação antes da hora
 const corAgora=()=>{const ms=performance.now()-petShowAt;return ms<tempoRev?'#ffe0a0':mutacao&&ms>=tempoMut?mutacoes[mutacao].cor:chosenPet.color};
