@@ -111,10 +111,16 @@ body{background:#081a16}
 .settings-mode .auto{grid-column:auto}.live-box{padding:14px;border:1px solid #ffd88a55;border-radius:11px;background:#16382e}.live-box .settings-note{margin-bottom:10px}#liveCodigo{text-transform:uppercase;letter-spacing:.08em}#liveForm button{background:#ffc979;color:#1c2b22;font-weight:800;font-size:13px;border-radius:7px;padding:8px 14px}#liveStatus[data-tom=ok]{color:#86e6a8;font-weight:700}#liveStatus[data-tom=erro]{color:#ffb59f}
 .faixa-vol{display:grid;grid-template-columns:125px 1fr;align-items:center;gap:10px;min-height:38px;font-size:13px}.faixa-vol input{width:100%;accent-color:#ffc979}.liga{display:flex;align-items:center;gap:10px;min-height:38px;font-size:13px}.liga input{width:19px;height:19px;accent-color:#ffc979}
 @media(max-width:650px){.som-btn{bottom:9px;right:51px;width:35px;height:35px}}@media(pointer:coarse){.clean .som-btn{opacity:.48}}@media(prefers-reduced-motion:reduce){.aviso-live{transition:none}}
+/* Botões sempre no mesmo lugar, logo abaixo da ferramenta. */
+.som-btn,.settings-trigger,.stage.revealed .som-btn,.stage.revealed .settings-trigger,.clean .stage.revealed .som-btn,.clean .stage.revealed .settings-trigger{top:calc(env(safe-area-inset-top) + 88px);bottom:auto}
+.settings-trigger{right:14px}.som-btn{right:61px}.clean .som-btn,.clean .settings-trigger{opacity:.6;background:#122b25a8;border-color:#e2f3e333}.settings-mode{grid-template-columns:1fr}
+.tempo{display:grid;grid-template-columns:1fr 74px 12px;align-items:center;gap:8px;min-height:42px;font-size:13px}.tempo input{width:100%;height:36px;background:#071d17;border:1px solid #95b09a3b;border-radius:7px;color:#edf4e8;font-size:16px;text-align:center}.tempo em{font-style:normal;color:#a4b9ad}
+@media(max-width:490px){.som-btn,.settings-trigger,.stage.revealed .som-btn,.stage.revealed .settings-trigger,.clean .stage.revealed .som-btn,.clean .stage.revealed .settings-trigger{top:calc(env(safe-area-inset-top) + 72px)}.settings-trigger{right:10px}.som-btn{right:51px}}
+.victory:not([hidden]){bottom:calc(env(safe-area-inset-bottom) + 10px)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
-<body>
+<body class="clean">
 <main class="app">
 <div class="layout"><section class="play">
 <div class="stage" id="stage"><canvas id="scene" aria-label="Cena tridimensional de um presente embrulhado em uma floresta de Natal"></canvas>
@@ -124,19 +130,19 @@ body{background:#081a16}
 <button class="som-btn" id="somBtn" type="button" aria-label="Desligar som"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500Z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
 <button class="settings-trigger" id="settingsBtn" aria-label="Abrir configurações" title="Configurações" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/><path d="m19.4 15 .15.25a1.65 1.65 0 0 1-.25 2.05l-.06.06a1.64 1.64 0 0 1-2.05.25l-.25-.15a1.65 1.65 0 0 0-2.45 1.42V19a1.65 1.65 0 0 1-1.65 1.65h-.08A1.65 1.65 0 0 1 11.1 19v-.2a1.65 1.65 0 0 0-2.45-1.42l-.25.15a1.65 1.65 0 0 1-2.05-.25l-.06-.06a1.65 1.65 0 0 1-.25-2.05l.15-.25a1.65 1.65 0 0 0-1.42-2.45h-.2a1.65 1.65 0 0 1-1.65-1.65v-.08a1.65 1.65 0 0 1 1.65-1.65h.2a1.65 1.65 0 0 0 1.42-2.45l-.15-.25a1.65 1.65 0 0 1 .25-2.05l.06-.06a1.65 1.65 0 0 1 2.05-.25l.25.15a1.65 1.65 0 0 0 2.45-1.42v-.2A1.65 1.65 0 0 1 12.75 1h.08a1.65 1.65 0 0 1 1.65 1.65v.2a1.65 1.65 0 0 0 2.45 1.42l.25-.15a1.65 1.65 0 0 1 2.05.25l.06.06a1.65 1.65 0 0 1 .25 2.05l-.15.25a1.65 1.65 0 0 0 1.42 2.45h.2a1.65 1.65 0 0 1 1.65 1.65v.08a1.65 1.65 0 0 1-1.65 1.65h-.2A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-.2 1) scale(.97)"/></svg></button>
 <div class="roulette-overlay" id="rouletteOverlay" aria-hidden="true"><span id="spinStatus" class="spin-a11y" aria-live="polite">Ferramenta equipada</span><div class="carousel" id="carousel"><div class="track" id="track"></div><div class="marker"></div></div></div><div class="toast" id="toast" role="status"></div><div class="victory" id="victory" hidden><div class="victory-inner"><div class="victory-copy"><div class="victory-kicker" id="rewardKicker">Presente revelado</div><h2 id="rewardName">Bichinho encontrado!</h2><p class="rarity" id="rewardRarity"></p></div><button class="primary" id="again">Novo presente</button></div></div></div>
-<div class="roulette"><div class="play-actions"><button class="primary" id="scrape">Raspar presente</button><button class="secondary" id="spin">Sortear ferramenta</button><button class="secondary auto" id="auto"><i class="led"></i> Auto: não</button><button class="secondary live-action" id="cleanBtn">Modo live</button></div></div>
 </section>
 </div></main>
 <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
  <div class="settings-shell">
   <header class="settings-header"><h1 id="settingsTitle">Configurações</h1><button id="closeSettings" class="close-settings" type="button" aria-label="Fechar configurações">×</button></header>
   <div class="settings-content">
-   <div class="settings-mode"><button id="settingsLiveBtn" class="secondary" type="button">Ativar modo live</button><button id="settingsAuto" class="secondary auto" type="button"><i class="led"></i> Auto: não</button></div>
+   <div class="settings-mode"><button id="settingsAuto" class="secondary auto" type="button"><i class="led"></i> Auto: não</button></div>
    <section class="settings-section live-box"><h2>Conectar à live</h2><p class="settings-note">No Projeto Daniel, abra a aba Partida, gere o código e cole aqui.</p>
     <form id="liveForm" class="config-row"><input id="liveCodigo" aria-label="Código da partida" placeholder="ABCD-EFGH" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="liveConectar" type="submit">Conectar</button></form><p class="settings-feedback" id="liveStatus" role="status">Desconectado.</p></section>
    <section class="settings-section"><h2>Som e tela</h2>
     <label class="faixa-vol"><span>Efeitos</span><input id="volSom" type="range" min="0" max="100"></label><label class="faixa-vol"><span>Música de Natal</span><input id="volMusica" type="range" min="0" max="100"></label>
-    <label class="liga"><input id="pref-nomes" type="checkbox"><span>Mostrar o nome de quem mandou</span></label><label class="liga"><input id="pref-autoNovo" type="checkbox"><span>Na live, começar outro presente sozinho</span></label></section>
+    <label class="liga"><input id="pref-nomes" type="checkbox"><span>Mostrar o nome de quem mandou</span></label><label class="liga"><input id="pref-autoNovo" type="checkbox"><span>Começar outro presente sozinho</span></label>
+    <label class="tempo"><span>Tempo mostrando o bichinho</span><input id="pref-tempoNormal" type="number" inputmode="numeric" min="4" max="600"><em>s</em></label><label class="tempo"><span>Tempo no modo automático</span><input id="pref-tempoAuto" type="number" inputmode="numeric" min="4" max="600"><em>s</em></label></section>
    <section class="settings-section"><h2>Interações da live</h2><p class="settings-note">Quantidades padrão de cada ação. No Projeto Daniel você escolhe o presente do TikTok e pode mudar a quantidade em cada regra.</p>
     <div class="interaction-group"><h3>Adicionar camadas</h3><div class="interaction-row"><input id="name-increase1" class="gift-name" maxlength="80" aria-label="Nome do presente: Aumentar 1" placeholder="Nome do presente"><div class="amount-wrap increase"><span>+</span><input id="amount-increase1" type="number" inputmode="numeric" min="1" max="99999" step="1" value="5" aria-label="Camadas: Aumentar 1"></div><button type="button" class="test-action" data-test-action="increase1">Testar</button></div><div class="interaction-row"><input id="name-increase2" class="gift-name" maxlength="80" aria-label="Nome do presente: Aumentar 2" placeholder="Nome do presente"><div class="amount-wrap increase"><span>+</span><input id="amount-increase2" type="number" inputmode="numeric" min="1" max="99999" step="1" value="10" aria-label="Camadas: Aumentar 2"></div><button type="button" class="test-action" data-test-action="increase2">Testar</button></div><div class="interaction-row"><input id="name-increase3" class="gift-name" maxlength="80" aria-label="Nome do presente: Aumentar 3" placeholder="Nome do presente"><div class="amount-wrap increase"><span>+</span><input id="amount-increase3" type="number" inputmode="numeric" min="1" max="99999" step="1" value="25" aria-label="Camadas: Aumentar 3"></div><button type="button" class="test-action" data-test-action="increase3">Testar</button></div></div>
     <div class="interaction-group"><h3>Remover camadas</h3><div class="interaction-row"><input id="name-decrease1" class="gift-name" maxlength="80" aria-label="Nome do presente: Diminuir 1" placeholder="Nome do presente"><div class="amount-wrap decrease"><span>−</span><input id="amount-decrease1" type="number" inputmode="numeric" min="1" max="99999" step="1" value="1" aria-label="Camadas: Diminuir 1"></div><button type="button" class="test-action" data-test-action="decrease1">Testar</button></div><div class="interaction-row"><input id="name-decrease2" class="gift-name" maxlength="80" aria-label="Nome do presente: Diminuir 2" placeholder="Nome do presente"><div class="amount-wrap decrease"><span>−</span><input id="amount-decrease2" type="number" inputmode="numeric" min="1" max="99999" step="1" value="5" aria-label="Camadas: Diminuir 2"></div><button type="button" class="test-action" data-test-action="decrease2">Testar</button></div><div class="interaction-row"><input id="name-decrease3" class="gift-name" maxlength="80" aria-label="Nome do presente: Diminuir 3" placeholder="Nome do presente"><div class="amount-wrap decrease"><span>−</span><input id="amount-decrease3" type="number" inputmode="numeric" min="1" max="99999" step="1" value="10" aria-label="Camadas: Diminuir 3"></div><button type="button" class="test-action" data-test-action="decrease3">Testar</button></div></div>
@@ -250,7 +256,8 @@ const Som=(()=>{let ac=null,mestre,efx,mus,ruido,prox=0,nota=0,timer=0;const cfg
  iniciar();
  return{cfg,tocar(n,...a){if(!ok())return;try{S[n](...a)}catch(e){console.warn('som',n,e)}},mudar(p){Object.assign(cfg,p);salvar();iniciar();volumes()},estado:()=>ac?ac.state:'sem',iniciar,_S:S}})();
 const som=(n,...a)=>Som.tocar(n,...a);
-const prefs={nomes:true,autoNovo:true};try{Object.assign(prefs,JSON.parse(localStorage.getItem('presente-prefs-v1')||'{}'))}catch{}
+const prefs={nomes:true,autoNovo:true,auto:false,tempoAuto:7,tempoNormal:15};try{Object.assign(prefs,JSON.parse(localStorage.getItem('presente-prefs-v1')||'{}'))}catch{}
+const salvarPrefs=()=>{try{localStorage.setItem('presente-prefs-v1',JSON.stringify(prefs))}catch{}};
 let fonte='';
 let queuedHits=0, queuedRolls=0;
 const track=$('track'),slotWidth=97;
@@ -260,7 +267,7 @@ function trackAt(index){track.style.transform='translateX('+(-index*slotWidth-45
 function idleTrack(){makeSlots(Array.from({length:17},(_,i)=>i===8?active:(i+active+4)%tools.length));trackAt(8)}
 const recentActivity=[];
 function log(message){recentActivity.unshift({time:new Date().toISOString(),message:String(message)});if(recentActivity.length>30)recentActivity.pop()}
-function update(){const t=tools[active];$('remaining').textContent=fmt(remaining);$('total').textContent=fmt(maxLayers);$('activeIcon').textContent=spinning?'🎲':t.icon;$('activeMult').textContent=spinning?'...':mult(t);$('activeName').textContent=spinning?'Sorteando':t.name;$('progress').style.width=(100*(1-remaining/maxLayers)).toFixed(2)+'%';$('layerHint').textContent=remaining===0?'Presente aberto':remaining===maxLayers?'Embalagem intacta':Math.floor(100*(1-remaining/maxLayers))+'% desembrulhado';$('scrape').disabled=spinning||winning;$('spin').disabled=spinning||winning;for(const id of ['auto','settingsAuto']){const btn=$(id);btn.classList.toggle('on',auto);btn.innerHTML='<i class="led"></i> Auto: '+(auto?'sim':'não');btn.setAttribute('aria-pressed',String(auto));btn.disabled=winning}}
+function update(){const t=tools[active];$('remaining').textContent=fmt(remaining);$('total').textContent=fmt(maxLayers);$('activeIcon').textContent=spinning?'🎲':t.icon;$('activeMult').textContent=spinning?'...':mult(t);$('activeName').textContent=spinning?'Sorteando':t.name;$('progress').style.width=(100*(1-remaining/maxLayers)).toFixed(2)+'%';$('layerHint').textContent=remaining===0?'Presente aberto':remaining===maxLayers?'Embalagem intacta':Math.floor(100*(1-remaining/maxLayers))+'% desembrulhado';{const btn=$('settingsAuto');btn.classList.toggle('on',auto);btn.innerHTML='<i class="led"></i> Modo automático: '+(auto?'ligado':'desligado');btn.setAttribute('aria-pressed',String(auto))}}
 function showToast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),610)}
 function showRoulette(){clearTimeout(overlayTimer);$('rouletteOverlay').classList.add('visible');$('rouletteOverlay').setAttribute('aria-hidden','false')}
 function hideRoulette(){clearTimeout(overlayTimer);$('rouletteOverlay').classList.remove('visible');$('rouletteOverlay').setAttribute('aria-hidden','true')}
@@ -291,10 +298,10 @@ function spin(){
  }
  requestAnimationFrame(rollFrame);
 }
-function reduceLayers(amount,source){if(winning||remaining===0)return 0;fonte=source==='raspagem'?'raspagem':source==='open'?'open':'decrease';const n=Math.min(remaining,amount);remaining-=n;removed+=n;shakeUntil=performance.now()+230;if(fonte==='raspagem'){scrapeUntil=performance.now()+520;som('ferramenta',active)}emitPaper(Math.min(38,8+n*2));showToast('−'+fmt(n));update();if(remaining===0){winning=true;wins++;auto=false;queuedHits=queuedRolls=0;nextRollAt=0;spinning=false;spinAnimation++;hideRoulette();revealPet();update();let stamp=round;setTimeout(()=>{if(round===stamp&&winning)$('victory').hidden=false},1900)}return n}
+function reduceLayers(amount,source){if(winning||remaining===0)return 0;fonte=source==='raspagem'?'raspagem':source==='open'?'open':'decrease';const n=Math.min(remaining,amount);remaining-=n;removed+=n;shakeUntil=performance.now()+230;if(fonte==='raspagem'){scrapeUntil=performance.now()+520;som('ferramenta',active)}emitPaper(Math.min(38,8+n*2));showToast('−'+fmt(n));update();if(remaining===0){winning=true;wins++;queuedHits=queuedRolls=0;nextRollAt=0;spinning=false;spinAnimation++;hideRoulette();revealPet();update();let stamp=round;setTimeout(()=>{if(round===stamp&&winning)$('victory').hidden=false},1900)}return n}
 function scrapeManual(){ultimoAutor='';scrape()}
 function scrape(){if(winning)return;if(spinning){queuedHits=Math.min(queuedHits+1,300);return}hideRoulette();if(performance.now()<scrapeUntil-130){queuedHits=Math.min(queuedHits+1,300);return}hits++;carry+=tools[active].mult;let amount=Math.floor(carry);carry-=amount;reduceLayers(amount,'raspagem')}
-function reset(value=initial){ultimoAutor='';initial=Math.max(1,Math.min(99999,Math.floor(Number(value)||10)));remaining=maxLayers=initial;round++;carry=0;removed=0;hits=0;rolls=0;active=0;spinning=winning=auto=false;queuedHits=queuedRolls=0;nextRollAt=0;lastAuto=performance.now();spinAnimation++;hideRoulette();scrapeUntil=shakeUntil=0;particles.length=0;chosenPet=null;petShowAt=0;petPreview=false;$('stage').classList.remove('revealed');$('victory').hidden=true;$('startLayers').value=initial;$('spinStatus').textContent='Ferramenta equipada';idleTrack();update();log('🎁 Novo presente: '+fmt(initial)+' camadas')}
+function reset(value=initial){ultimoAutor='';initial=Math.max(1,Math.min(99999,Math.floor(Number(value)||10)));remaining=maxLayers=initial;round++;carry=0;removed=0;hits=0;rolls=0;active=0;spinning=winning=false;queuedHits=queuedRolls=0;nextRollAt=0;lastAuto=performance.now();spinAnimation++;hideRoulette();scrapeUntil=shakeUntil=0;particles.length=0;chosenPet=null;petShowAt=0;petPreview=false;$('stage').classList.remove('revealed');$('victory').hidden=true;$('startLayers').value=initial;$('spinStatus').textContent='Ferramenta equipada';idleTrack();update();log('🎁 Novo presente: '+fmt(initial)+' camadas')}
 function addLayers(amount,user){if(winning)return false;const add=Math.min(99999-remaining,Math.max(0,amount));if(!add)return false;remaining+=add;maxLayers=Math.max(maxLayers,remaining);showToast('+'+fmt(add));update();log(user+' • +'+fmt(add)+' camadas');return true}
 function eventAction(type,quantity=1,user='Teste',extra={}){
  const n=Math.max(1,Math.min(100,Math.floor(Number(quantity)||1)));
@@ -314,21 +321,20 @@ function eventAction(type,quantity=1,user='Teste',extra={}){
 function dispatchGift(name,quantity=1,user='Espectador'){const key=nameKey(name);if(!key)return false;const matches=interactionSettings.filter(x=>nameKey(x.name)===key);return matches.length===1?eventAction(matches[0].id,quantity,user):false}
 window.PresenteLive=Object.freeze({dispatch:eventAction,dispatchGift,command:comandoLive,getInteractions:()=>interactionSettings.map(s=>({...s})),getActivity:()=>recentActivity.map(x=>({...x})),getState:()=>({initial,remaining,maxLayers,removed,hits,rolls,wins,active:tools[active].name,multiplier:tools[active].mult,spinning,winning,auto,reward:chosenPet?{name:chosenPet.name,rarity:chosenPet.rarity,chance:chosenPet.weight,preview:petPreview}:null})});
 const settingsDialog=$('settingsDialog');
-function setLiveMode(enabled){document.body.classList.toggle('clean',enabled);$('cleanBtn').setAttribute('aria-pressed',String(enabled));$('settingsLiveBtn').textContent=enabled?'Sair do modo live':'Ativar modo live'}
 function openSettings(){if(!settingsDialog.open){renderSettings();settingsDialog.showModal();$('closeSettings').focus()}}
 function closeSettings(){if(settingsDialog.open)settingsDialog.close()}
-function toggleAuto(){if(!winning){auto=!auto;if(auto&& !spinning)lastAuto=performance.now()-600;update()}}
-$('scrape').onclick=scrapeManual;$('spin').onclick=spin;$('auto').onclick=toggleAuto;$('settingsAuto').onclick=toggleAuto;$('again').onclick=()=>reset();
-$('settingsBtn').onclick=openSettings;$('closeSettings').onclick=closeSettings;$('cleanBtn').onclick=()=>setLiveMode(true);
-$('settingsLiveBtn').onclick=()=>{setLiveMode(!document.body.classList.contains('clean'));closeSettings()};
+function definirAuto(v){auto=!!v;prefs.auto=auto;salvarPrefs();if(auto&&!spinning)lastAuto=performance.now()-600;update()}
+function toggleAuto(){definirAuto(!auto)}
+$('settingsAuto').onclick=toggleAuto;$('again').onclick=()=>reset();
+$('settingsBtn').onclick=openSettings;$('closeSettings').onclick=closeSettings;
 settingsDialog.addEventListener('click',e=>{if(e.target===settingsDialog)closeSettings()});
 settingsDialog.addEventListener('close',()=>{$('settingsBtn').focus({preventScroll:true})});
 for(const slot of interactionSettings){$('name-'+slot.id).addEventListener('change',readSettings);if(slot.amount)$('amount-'+slot.id).addEventListener('change',readSettings)}
 document.querySelectorAll('[data-test-action]').forEach(b=>b.onclick=()=>{readSettings();closeSettings();eventAction(b.dataset.testAction,1,'Teste')});
 $('config').onsubmit=e=>{e.preventDefault();readSettings();initialLayers=clampLayers($('startLayers').value,10);persistSettings();reset(initialLayers);closeSettings()};
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(settingsDialog.open){e.preventDefault();closeSettings()}else setLiveMode(false);return}if(settingsDialog.open||e.target.matches('input,button,textarea,select'))return;if(e.code==='Space'){e.preventDefault();scrapeManual()}if(e.key.toLowerCase()==='r')spin()});
-$('scene').addEventListener('pointerdown',e=>{if(e.isPrimary!==false)scrapeManual()});
-renderSettings();setLiveMode(false);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(settingsDialog.open){e.preventDefault();closeSettings()}return}if(settingsDialog.open||e.target.matches('input,button,textarea,select'))return;if(e.code==='Space'){e.preventDefault();scrapeManual()}if(e.key.toLowerCase()==='r')spin()});
+$('scene').addEventListener('pointerdown',e=>{if(e.isPrimary===false)return;if(winning){if(petShowAt&&performance.now()-petShowAt>2800)reset()}else scrapeManual()});
+renderSettings();
 // Bloqueia zoom acidental, inclusive gestos Safari, sem impedir rolagem vertical.
 const stopZoom=e=>{if(e.cancelable)e.preventDefault()};
 for(const event of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(event,stopZoom,{passive:false});
@@ -361,18 +367,20 @@ function rodarAvisos(ts){if(avisoAtual&&ts>=avisoAte){avisoAtual=null;$('avisoLi
 
 // ===== Fila: o que chega com o presente aberto vale para o próximo =====
 const filaLive=[];let proximaFila=0;
-function rodarFila(ts){if(winning){const espera=filaLive.length?7000:10000;if(prefs.autoNovo&&(conexao.ligado||document.body.classList.contains('clean'))&&petShowAt&&ts-petShowAt>espera&&!settingsDialog.open)reset();proximaFila=ts+1100;return}
+const tempoPremio=()=>{const n=1000*prefs.tempoNormal,a=1000*prefs.tempoAuto;return auto?a:filaLive.length?Math.min(n,Math.max(a,8000)):n};
+function rodarFila(ts){if(winning){if(prefs.autoNovo&&petShowAt&&ts-petShowAt>tempoPremio()&&!settingsDialog.open)reset();proximaFila=ts+1100;return}
  if(filaLive.length&&ts>=proximaFila){proximaFila=ts+520;eventAction(...filaLive.shift())}}
 
 // ===== Conexão com o Projeto Daniel (Live+ Game SDK v1) =====
-const GAME_ID='operacao-presente',VERSAO='1.0.0',SDK_URLS=['https://wallissonghost-code.github.io/projeto-daniel/sdk/liveplus-game-sdk-v1.js','https://cdn.jsdelivr.net/gh/wallissonghost-code/projeto-daniel@main/sdk/liveplus-game-sdk-v1.js'];
+const GAME_ID='operacao-presente',VERSAO='1.1.0',SDK_URLS=['https://wallissonghost-code.github.io/projeto-daniel/sdk/liveplus-game-sdk-v1.js','https://cdn.jsdelivr.net/gh/wallissonghost-code/projeto-daniel@main/sdk/liveplus-game-sdk-v1.js'];
 const conexao={ligado:false,sessao:null,vistos:new Map()};
 function manifesto(){const qtd=v=>({id:'layers',label:'Quantidade de camadas',type:'number',required:true,min:1,max:99999,step:1,default:v}),combo={id:'combo',label:'Multiplicar pelo combo do presente',type:'toggle',required:false,default:true},s=id=>interactionSettings.find(x=>x.id===id).amount,acoes=[];
  for(let i=1;i<=3;i++)acoes.push({id:'increase'+i,label:'Adicionar camadas '+i,description:'O drone embrulha o presente com mais camadas.',icon:'🎁',hudSide:'chaos',params:[qtd(s('increase'+i)),combo]});
  for(let i=1;i<=3;i++)acoes.push({id:'decrease'+i,label:'Remover camadas '+i,description:'Um foguete arranca camadas do presente.',icon:'🚀',hudSide:'player',params:[qtd(s('decrease'+i)),combo]});
  acoes.push({id:'open',label:'Abrir o presente na hora',description:'Ignora todas as camadas e revela o bichinho.',icon:'⭐',hudSide:'player',params:[]},
   {id:'scrape',label:'Raspar com a ferramenta',description:'Usa a ferramenta equipada e o multiplicador dela.',icon:'🧽',hudSide:'player',params:[{id:'times',label:'Quantidade de raspadas',type:'number',required:true,min:1,max:100,step:1,default:1},combo]},
-  {id:'spin',label:'Sortear ferramenta',description:'Gira a roleta de ferramentas.',icon:'🎲',hudSide:'other',params:[]});
+  {id:'spin',label:'Sortear ferramenta',description:'Gira a roleta de ferramentas.',icon:'🎲',hudSide:'other',params:[]},
+  {id:'auto',label:'Modo automático',description:'O jogo raspa e passa para o próximo presente sozinho.',icon:'🤖',hudSide:'other',params:[{id:'estado',label:'O que fazer',type:'select',required:true,default:'ligar',options:[{value:'ligar',label:'Ligar'},{value:'desligar',label:'Desligar'},{value:'alternar',label:'Alternar (liga/desliga)'}]}]});
  return{protocol:'liveplus-game-manifest-v1',gameId:GAME_ID,name:'Operação Presente',icon:'🎁',version:VERSAO,actions:acoes,adminTools:[{id:'reset',label:'Novo presente',description:'Recomeça com um presente novo.',icon:'🔄',params:[]}]}}
 const inteiro=(v,min,max,pad)=>{const n=Math.floor(Number(v));return Number.isFinite(n)&&n>=min?Math.min(max,n):pad};
 function comandoLive(d={}){if(d.gameId&&d.gameId!==GAME_ID)return false;const ev=d.event&&typeof d.event==='object'?d.event:{},p=d.params&&typeof d.params==='object'?d.params:{},id=d.eventId||ev.eventId||ev.traceId;
@@ -380,22 +388,26 @@ function comandoLive(d={}){if(d.gameId&&d.gameId!==GAME_ID)return false;const ev
  const combo=ev.type==='gift'&&p.combo!==false&&p.combo!=='false'?inteiro(ev.count,1,1000,1):1,user=ev.type==='manual_control'||ev.type==='admin_control'?'Painel':(ev.nickname||ev.user||''),slot=interactionSettings.find(x=>x.id===d.action),extra={foto:ev.avatar||ev.userAvatar||''};let feito=false;
  if(slot&&slot.amount)feito=eventAction(slot.id,1,user,{...extra,total:Math.min(99999,inteiro(p.layers,1,99999,slot.amount)*combo)});
  else if(d.action==='scrape')feito=eventAction('rose',Math.min(100,inteiro(p.times,1,100,1)*combo),user,extra);
+ else if(d.action==='auto'){definirAuto(p.estado==='desligar'?false:p.estado==='alternar'?!auto:true);feito=true}
  else if(d.action==='open'||d.action==='spin'||d.action==='reset')feito=eventAction(d.action,1,user,extra);
  enviarEstado({scope:'command',commandStatus:feito?'executed':'ignored',action:String(d.action||'')});return feito}
-let estadoTxt='';function enviarEstado(extra){if(!conexao.ligado)return;const e={gameId:GAME_ID,version:VERSAO,remaining,maxLayers,opened:wins,revealed:winning,queue:filaLive.length},j=JSON.stringify(e);if(!extra&&j===estadoTxt)return;estadoTxt=j;try{conexao.sessao.sendState({scope:'game',...e,...extra})}catch{}}
-setInterval(()=>enviarEstado(),1500);
+let estadoTxt='';function enviarEstado(extra){if(!conexao.ligado)return;const e={gameId:GAME_ID,version:VERSAO,remaining,maxLayers,opened:wins,revealed:winning,auto,queue:filaLive.length},j=JSON.stringify(e);if(!extra&&j===estadoTxt)return;estadoTxt=j;try{conexao.sessao.sendState({scope:'game',...e,...extra})}catch{}}
+// O kit alterna entre servidor e conexão direta; o que vale é haver um caminho aberto agora.
+function conferirConexao(){const s=conexao.sessao;if(!s)return;let t='offline';try{t=s.getTransport()}catch{}
+ if(t!=='offline'){if(!conexao.ligado&&conexao.aceito){conexao.ligado=true;estadoConexao('Conectado ao Projeto Daniel.','ok')}}
+ else if(conexao.ligado){conexao.ligado=false;estadoConexao('Conexão caiu. Tentando de novo…','espera')}}
+setInterval(()=>{conferirConexao();enviarEstado()},1500);
 function estadoConexao(txt,tom=''){const el=$('liveStatus');el.textContent=txt;el.dataset.tom=tom;const on=tom==='ok';$('liveConectar').textContent=conexao.sessao?'Desconectar':'Conectar';$('settingsBtn').dataset.live=on?'on':conexao.sessao?'espera':''}
 const carregarScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(Error('falhou'))};document.head.append(s)});
 async function carregarSDK(){if(window.LivePlusGameSDK)return;for(const u of SDK_URLS){try{await carregarScript(u);if(window.LivePlusGameSDK)return}catch{}}throw Error('Não consegui carregar o kit do Projeto Daniel. Verifique a internet.')}
 const CHAVE_COD='presente-live-codigo';
-function desconectar(txt='Desconectado.'){const s=conexao.sessao;conexao.sessao=null;conexao.ligado=false;try{localStorage.removeItem(CHAVE_COD)}catch{}try{s?.disconnect()}catch{}estadoConexao(txt)}
+function desconectar(txt='Desconectado.'){const s=conexao.sessao;conexao.sessao=null;conexao.ligado=conexao.aceito=false;try{localStorage.removeItem(CHAVE_COD)}catch{}try{s?.disconnect()}catch{}estadoConexao(txt)}
 async function conectar(bruto,auto=false){const txt=String(bruto||'').trim();if(!txt){estadoConexao('Digite o código que aparece no painel.','erro');return}
  if(conexao.sessao)desconectar('');estadoConexao('Conectando…','espera');
  try{await carregarSDK();const s=window.LivePlusGameSDK.createSession({storageKey:'operacao-presente-liveplus',manifest:manifesto()});conexao.sessao=s;const meu=()=>conexao.sessao===s;
-  s.addEventListener('connected',()=>{if(!meu())return;conexao.ligado=true;estadoConexao('Conectado ao Projeto Daniel.','ok');try{localStorage.setItem(CHAVE_COD,JSON.stringify({c:s.code,t:Date.now()}))}catch{}enviarEstado({scope:'initial'})});
-  s.addEventListener('command',e=>{if(meu())comandoLive(e.detail)});
-  s.addEventListener('reconnecting',()=>{if(meu()&&s.getTransport()==='offline'){conexao.ligado=false;estadoConexao('Conexão caiu. Tentando de novo…','espera')}});
-  s.addEventListener('transport',e=>{if(!meu())return;if(s.getTransport()==='offline'){conexao.ligado=false;estadoConexao('Conexão caiu. Tentando de novo…','espera')}});
+  s.addEventListener('connected',()=>{if(!meu())return;conexao.aceito=conexao.ligado=true;estadoConexao('Conectado ao Projeto Daniel.','ok');try{localStorage.setItem(CHAVE_COD,JSON.stringify({c:s.code,t:Date.now()}))}catch{}enviarEstado({scope:'initial'})});
+  s.addEventListener('command',e=>{if(!meu())return;conexao.aceito=true;conferirConexao();comandoLive(e.detail)});
+  for(const n of ['reconnecting','transport'])s.addEventListener(n,()=>{if(meu())conferirConexao()});
   s.addEventListener('lost',()=>{if(meu())desconectar('Conexão perdida. Gere um código novo no painel.')});
   s.addEventListener('rejected',e=>{if(meu())desconectar('O painel recusou: '+(e.detail?.reason||'sessão em uso')+'.')});
   await s.connect(txt)}
@@ -405,7 +417,9 @@ const reenviarManifesto=()=>{if(conexao.sessao)try{conexao.sessao.setManifest(ma
 // ===== Preferências novas =====
 function pintarSom(){$('somBtn').classList.toggle('mudo',Som.cfg.mudo);$('somBtn').setAttribute('aria-label',Som.cfg.mudo?'Ligar som':'Desligar som');$('somBtn').setAttribute('aria-pressed',String(Som.cfg.mudo));$('volSom').value=Math.round(Som.cfg.som*100);$('volMusica').value=Math.round(Som.cfg.musica*100)}
 $('somBtn').onclick=()=>{Som.mudar({mudo:!Som.cfg.mudo});pintarSom()};$('volSom').oninput=e=>Som.mudar({som:e.target.value/100});$('volSom').onchange=()=>som('equipou',2);$('volMusica').oninput=e=>Som.mudar({musica:e.target.value/100});pintarSom();
-for(const k of ['nomes','autoNovo']){const c=$('pref-'+k);c.checked=prefs[k];c.onchange=()=>{prefs[k]=c.checked;try{localStorage.setItem('presente-prefs-v1',JSON.stringify(prefs))}catch{}}}
+for(const k of ['nomes','autoNovo']){const c=$('pref-'+k);c.checked=prefs[k];c.onchange=()=>{prefs[k]=c.checked;salvarPrefs()}}
+for(const k of ['tempoAuto','tempoNormal']){const c=$('pref-'+k);c.value=prefs[k];c.onchange=()=>{c.value=prefs[k]=inteiro(c.value,4,600,prefs[k]);salvarPrefs()}}
+if(prefs.auto)definirAuto(true);
 $('liveForm').onsubmit=e=>{e.preventDefault();if(conexao.sessao)desconectar();else conectar($('liveCodigo').value)};
 try{const g=JSON.parse(localStorage.getItem(CHAVE_COD)||'null');if(g?.c&&Date.now()-g.t<7200000){$('liveCodigo').value=g.c.slice(0,4)+'-'+g.c.slice(4);setTimeout(()=>conectar(g.c,true),900)}}catch{}
 idleTrack();update();log('🎁 Oficina pronta para o desafio');requestAnimationFrame(tick);
