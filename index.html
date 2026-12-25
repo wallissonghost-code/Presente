@@ -460,9 +460,9 @@ setInterval(virarDia,1000);document.addEventListener('visibilitychange',virarDia
 const mutDe=x=>mutacoes[x.m]?x.m:0,corDe=x=>mutDe(x)?mutacoes[mutDe(x)].cor:rewards[x.k].color;
 const foto=x=>{const i=document.createElement('img');i.alt='';i.decoding='async';i.src=FOTOS.m[x.k][mutDe(x)];if(mutDe(x)===2)i.className='ouro';return i};
 const carinha=x=>{const i=document.createElement('i');i.className='carinha';i.style.setProperty('--cor',corDe(x));i.append(foto(x));return i};
-// Pontos: quanto mais difícil o conjunto (bichinho x mutação x número), mais pontos. O número pesa pela raiz,
-// para o #1 ser enorme sem que um número apenas "bom" passe na frente de um bichinho raro com mutação rara.
-const pontos=x=>Math.round(10/((rewards[x.k].weight/100)*(mutacoes[mutacoes[x.m]?x.m:0].peso/100))*Math.sqrt(NUM_MAX/Math.max(1,x.num||NUM_MAX)));
+// Pontos: bichinho e mutação mandam; o número entra como bônus.
+const bonusNum=n=>!n?1:n===1?10:n<=10?3:n<=100?2:n<=1000?1.4:1;
+const pontos=x=>Math.round(10/((rewards[x.k].weight/100)*(mutacoes[mutDe(x)].peso/100))*bonusNum(x.num));
 const emOrdem=it=>it.map(x=>({x,p:pontos(x)})).sort((a,b)=>b.p-a.p||(a.x.num||1e9)-(b.x.num||1e9)||a.x.t-b.x.t);
 function linhaIndice({x,p},i,novo){const e=document.createElement('div'),ps=document.createElement('em'),d=document.createElement('div'),b=document.createElement('b'),n=document.createElement('span'),pt=document.createElement('small');e.className='linha'+(i<3?' top'+(i+1):'')+(novo?' novo':'');ps.textContent=(i+1)+'º';b.textContent=x.n;n.textContent=nomePremio(x.k,mutacoes[x.m]?x.m:0)+(x.num?' #'+fmt(x.num):'');if(x.m)n.style.color=mutacoes[x.m].cor;pt.textContent=fmt(p)+' pts';d.append(b,n);e.append(ps,carinha(x),d,pt);return e}
 // cartão do cofre: o bichinho de corpo inteiro, como num catálogo
