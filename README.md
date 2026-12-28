@@ -59,3 +59,6 @@ window.PresenteLive.getState();
 Os eventos devem ser encaminhados para o cliente por uma integração autorizada e validada. Não existem credenciais, coleta de dados de espectadores ou automações de TikTok nesta versão.
 
 A cena usa modelos, materiais e partículas procedurais originais, com um braço em primeira pessoa, embrulhos coloridos, floresta de Natal e animações.
+
+## Interações na tela
+Abaixo dos botões de som e configurações, o jogo lista as regras criadas no Projeto Daniel (mensagem `rules_sync`): presente ou gatilho, foto e efeito com a quantidade da regra. A lista só aparece com o jogo conectado e pode ser escondida nas configurações do jogo ou pela ferramenta "Interações na tela" do painel.

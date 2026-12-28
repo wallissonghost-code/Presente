@@ -171,6 +171,11 @@ body{background:#081a16}
 /* iPhone: faixa sólida no topo para o sistema não embaçar a página */
 :root{--sat:env(safe-area-inset-top)}.faixa-ios{display:none}
 @supports(-webkit-touch-callout:none){:root{--sat:max(env(safe-area-inset-top),16px)}.faixa-ios{display:block;position:fixed;z-index:20;top:0;left:0;right:0;height:6px;background-color:#8474ad;pointer-events:none}.no-cofre .faixa-ios{background-color:#101a2b}}
+/* Interações da live: regras que o Projeto Daniel manda, logo abaixo de som e configurações */
+.interacoes{position:absolute;z-index:2;right:14px;top:calc(var(--sat) + 138px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:200px;pointer-events:none;transition:opacity .25s}.interacoes[hidden]{display:none}
+.interacoes div{display:flex;align-items:center;gap:7px;max-width:100%;padding:3px 11px 3px 4px;border-radius:12px;background:#0e2a23b0;animation:surge .3s ease-out}.interacoes i{flex:none;width:32px;height:32px;display:grid;place-items:center;font-style:normal;font-size:20px}.interacoes img{width:32px;height:32px;object-fit:contain;display:block}
+.interacoes p{margin:0;min-width:0;line-height:1.15;text-shadow:0 1px 2px #000a}.interacoes b,.interacoes small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.interacoes b{font-size:14px;font-weight:800;color:#fff6e2}.interacoes small{font-size:11px;color:#e0ebe2}.interacoes .mais b{color:#ffd27a}.interacoes .menos b{color:#9df0b8}
+@media(max-width:490px){.interacoes{right:10px;top:calc(var(--sat) + 116px);max-width:148px;gap:4px}.interacoes div{gap:5px;padding:2px 8px 2px 3px}.interacoes i,.interacoes img{width:26px;height:26px}.interacoes b{font-size:12px}.interacoes small{font-size:10px}.stage.revealed .interacoes{opacity:0}}
 /* Vitrine: pódio e prateleiras */
 .cofre{position:absolute;inset:0;z-index:7;background:radial-gradient(ellipse 90% 46% at 50% 17%,#37456b 0,#1b2740 48%,#101a2b 100%);color:#f6f3ea;animation:surge .22s ease-out}.cofre[hidden],.detalhe[hidden]{display:none}@keyframes surge{from{opacity:0}}
 #fecharIndice{position:absolute;z-index:3;right:14px;top:calc(var(--sat) + 14px);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#ffffff1c;color:#fff}
@@ -204,6 +209,7 @@ body{background:#081a16}
 <div class="aviso-live" id="avisoLive" role="status"><i class="foto"></i><div><b></b><span></span></div><strong></strong></div>
 <button class="som-btn" id="somBtn" type="button" aria-label="Desligar som"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500Z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
 <button class="settings-trigger" id="settingsBtn" aria-label="Abrir configurações" title="Configurações" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/><path d="m19.4 15 .15.25a1.65 1.65 0 0 1-.25 2.05l-.06.06a1.64 1.64 0 0 1-2.05.25l-.25-.15a1.65 1.65 0 0 0-2.45 1.42V19a1.65 1.65 0 0 1-1.65 1.65h-.08A1.65 1.65 0 0 1 11.1 19v-.2a1.65 1.65 0 0 0-2.45-1.42l-.25.15a1.65 1.65 0 0 1-2.05-.25l-.06-.06a1.65 1.65 0 0 1-.25-2.05l.15-.25a1.65 1.65 0 0 0-1.42-2.45h-.2a1.65 1.65 0 0 1-1.65-1.65v-.08a1.65 1.65 0 0 1 1.65-1.65h.2a1.65 1.65 0 0 0 1.42-2.45l-.15-.25a1.65 1.65 0 0 1 .25-2.05l.06-.06a1.65 1.65 0 0 1 2.05-.25l.25.15a1.65 1.65 0 0 0 2.45-1.42v-.2A1.65 1.65 0 0 1 12.75 1h.08a1.65 1.65 0 0 1 1.65 1.65v.2a1.65 1.65 0 0 0 2.45 1.42l.25-.15a1.65 1.65 0 0 1 2.05.25l.06.06a1.65 1.65 0 0 1 .25 2.05l-.15.25a1.65 1.65 0 0 0 1.42 2.45h.2a1.65 1.65 0 0 1 1.65 1.65v.08a1.65 1.65 0 0 1-1.65 1.65h-.2A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-.2 1) scale(.97)"/></svg></button>
+<div class="interacoes" id="interacoes" hidden></div>
 <div class="roulette-overlay" id="rouletteOverlay" aria-hidden="true"><span id="spinStatus" class="spin-a11y" aria-live="polite">Ferramenta equipada</span><div class="carousel" id="carousel"><div class="track" id="track"></div><div class="marker"></div></div></div><div class="toast" id="toast" role="status"></div><div class="etiqueta" id="victory" role="status" hidden><p id="rewardRarity"></p><h2 id="rewardName"></h2><strong class="numero" id="rewardNum"></strong><span id="rewardKicker"></span></div></div>
 </section>
 </div></main>
@@ -216,7 +222,7 @@ body{background:#081a16}
     <form id="liveForm" class="config-row"><input id="liveCodigo" aria-label="Código da partida" placeholder="ABCD-EFGH" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="liveConectar" type="submit">Conectar</button></form><p class="settings-feedback" id="liveStatus" role="status">Desconectado.</p></section>
    <section class="settings-section"><h2>Som e tela</h2>
     <label class="faixa-vol"><span>Efeitos</span><input id="volSom" type="range" min="0" max="100"></label><label class="faixa-vol"><span>Música de Natal</span><input id="volMusica" type="range" min="0" max="100"></label>
-    <label class="liga"><input id="pref-nomes" type="checkbox"><span>Mostrar o nome de quem mandou</span></label><label class="liga"><input id="pref-autoNovo" type="checkbox"><span>Começar outro presente sozinho</span></label>
+    <label class="liga"><input id="pref-nomes" type="checkbox"><span>Mostrar o nome de quem mandou</span></label><label class="liga"><input id="pref-interacoes" type="checkbox"><span>Mostrar as interações da live na tela</span></label><label class="liga"><input id="pref-autoNovo" type="checkbox"><span>Começar outro presente sozinho</span></label>
     <label class="tempo"><span>Tempo mostrando o bichinho</span><input id="pref-tempoNormal" type="number" inputmode="numeric" min="4" max="600"><em>s</em></label><label class="tempo"><span>Tempo no modo automático</span><input id="pref-tempoAuto" type="number" inputmode="numeric" min="4" max="600"><em>s</em></label></section>
    <section class="settings-section"><h2>Interações da live</h2><p class="settings-note">Quantidades padrão de cada ação. No Projeto Daniel você escolhe o presente do TikTok e pode mudar a quantidade em cada regra.</p>
     <div class="interaction-group"><h3>Adicionar camadas</h3><div class="interaction-row"><input id="name-increase1" class="gift-name" maxlength="80" aria-label="Nome do presente: Aumentar 1" placeholder="Nome do presente"><div class="amount-wrap increase"><span>+</span><input id="amount-increase1" type="number" inputmode="numeric" min="1" max="99999" step="1" value="5" aria-label="Camadas: Aumentar 1"></div><button type="button" class="test-action" data-test-action="increase1">Testar</button></div><div class="interaction-row"><input id="name-increase2" class="gift-name" maxlength="80" aria-label="Nome do presente: Aumentar 2" placeholder="Nome do presente"><div class="amount-wrap increase"><span>+</span><input id="amount-increase2" type="number" inputmode="numeric" min="1" max="99999" step="1" value="10" aria-label="Camadas: Aumentar 2"></div><button type="button" class="test-action" data-test-action="increase2">Testar</button></div><div class="interaction-row"><input id="name-increase3" class="gift-name" maxlength="80" aria-label="Nome do presente: Aumentar 3" placeholder="Nome do presente"><div class="amount-wrap increase"><span>+</span><input id="amount-increase3" type="number" inputmode="numeric" min="1" max="99999" step="1" value="25" aria-label="Camadas: Aumentar 3"></div><button type="button" class="test-action" data-test-action="increase3">Testar</button></div></div>
@@ -355,7 +361,7 @@ const Som=(()=>{let ac=null,mestre,efx,mus,ruido,prox=0,nota=0,timer=0;const cfg
  iniciar();
  return{cfg,tocar(n,...a){if(!ok())return;try{S[n](...a)}catch(e){console.warn('som',n,e)}},mudar(p){Object.assign(cfg,p);salvar();iniciar();volumes()},estado:()=>ac?ac.state:'sem',iniciar,_S:S}})();
 const som=(n,...a)=>Som.tocar(n,...a);
-const prefs={nomes:true,autoNovo:true,auto:false,tempoAuto:7,tempoNormal:15};try{Object.assign(prefs,JSON.parse(localStorage.getItem('presente-prefs-v1')||'{}'))}catch{}
+const prefs={nomes:true,interacoes:true,autoNovo:true,auto:false,tempoAuto:7,tempoNormal:15};try{Object.assign(prefs,JSON.parse(localStorage.getItem('presente-prefs-v1')||'{}'))}catch{}
 const salvarPrefs=()=>{try{localStorage.setItem('presente-prefs-v1',JSON.stringify(prefs))}catch{}};
 let fonte='',autorAbrir='';
 let queuedHits=0, queuedRolls=0;
@@ -516,7 +522,7 @@ $('limparAbertos').onclick=e=>{const b=e.currentTarget;if(performance.now()-limp
 pintarAbertos();
 
 // ===== Conexão com o Projeto Daniel (Live+ Game SDK v1) =====
-const GAME_ID='operacao-presente',VERSAO='1.1.0',SDK_URLS=['https://wallissonghost-code.github.io/projeto-daniel/sdk/liveplus-game-sdk-v1.js','https://cdn.jsdelivr.net/gh/wallissonghost-code/projeto-daniel@main/sdk/liveplus-game-sdk-v1.js'];
+const GAME_ID='operacao-presente',VERSAO='1.2.0',SDK_URLS=['https://wallissonghost-code.github.io/projeto-daniel/sdk/liveplus-game-sdk-v1.js','https://cdn.jsdelivr.net/gh/wallissonghost-code/projeto-daniel@main/sdk/liveplus-game-sdk-v1.js'];
 const conexao={ligado:false,sessao:null,vistos:new Map()};
 function manifesto(){const qtd=v=>({id:'layers',label:'Quantidade de camadas',type:'number',required:true,min:1,max:99999,step:1,default:v}),combo={id:'combo',label:'Multiplicar pelo combo do presente',type:'toggle',required:false,default:true},s=id=>interactionSettings.find(x=>x.id===id).amount,acoes=[];
  for(let i=1;i<=3;i++)acoes.push({id:'increase'+i,label:'Adicionar camadas '+i,description:'O drone embrulha o presente com mais camadas.',icon:'🎁',hudSide:'chaos',params:[qtd(s('increase'+i)),combo]});
@@ -525,7 +531,7 @@ function manifesto(){const qtd=v=>({id:'layers',label:'Quantidade de camadas',ty
   {id:'scrape',label:'Raspar com a ferramenta',description:'Usa a ferramenta equipada e o multiplicador dela.',icon:'🧽',hudSide:'player',params:[{id:'times',label:'Quantidade de raspadas',type:'number',required:true,min:1,max:100,step:1,default:1},combo]},
   {id:'spin',label:'Sortear ferramenta',description:'Gira a roleta de ferramentas.',icon:'🎲',hudSide:'other',params:[]},
   {id:'auto',label:'Modo automático',description:'O jogo raspa e passa para o próximo presente sozinho.',icon:'🤖',hudSide:'other',params:[{id:'estado',label:'O que fazer',type:'select',required:true,default:'ligar',options:[{value:'ligar',label:'Ligar'},{value:'desligar',label:'Desligar'},{value:'alternar',label:'Alternar (liga/desliga)'}]}]});
- return{protocol:'liveplus-game-manifest-v1',gameId:GAME_ID,name:'Operação Presente',icon:'🎁',version:VERSAO,actions:acoes,adminTools:[{id:'reset',label:'Novo presente',description:'Recomeça com um presente novo.',icon:'🔄',params:[]}]}}
+ return{protocol:'liveplus-game-manifest-v1',gameId:GAME_ID,name:'Operação Presente',icon:'🎁',version:VERSAO,actions:acoes,adminTools:[{id:'reset',label:'Novo presente',description:'Recomeça com um presente novo.',icon:'🔄',params:[]},{id:'interacoes',label:'Interações na tela',description:'Mostra ou esconde a lista de presentes e ações no jogo.',icon:'📋',params:[{id:'estado',label:'O que fazer',type:'select',required:true,default:'mostrar',options:[{value:'mostrar',label:'Mostrar'},{value:'esconder',label:'Esconder'}]}]}]}}
 const inteiro=(v,min,max,pad)=>{const n=Math.floor(Number(v));return Number.isFinite(n)&&n>=min?Math.min(max,n):pad};
 function comandoLive(d={}){if(d.gameId&&d.gameId!==GAME_ID)return false;const ev=d.event&&typeof d.event==='object'?d.event:{},p=d.params&&typeof d.params==='object'?d.params:{},id=d.eventId||ev.eventId||ev.traceId;
  if(id){const k=id+'|'+(d.ruleId||'')+'|'+d.action,agora=Date.now();for(const [x,t] of conexao.vistos)if(agora-t>60000)conexao.vistos.delete(x);if(conexao.vistos.has(k))return false;conexao.vistos.set(k,agora)}
@@ -533,6 +539,7 @@ function comandoLive(d={}){if(d.gameId&&d.gameId!==GAME_ID)return false;const ev
  if(slot&&slot.amount)feito=eventAction(slot.id,1,user,{...extra,total:Math.min(99999,inteiro(p.layers,1,99999,slot.amount)*combo)});
  else if(d.action==='scrape')feito=eventAction('rose',Math.min(100,inteiro(p.times,1,100,1)*combo),user,extra);
  else if(d.action==='auto'){definirAuto(p.estado==='desligar'?false:p.estado==='alternar'?!auto:true);feito=true}
+ else if(d.action==='interacoes'){prefs.interacoes=p.estado!=='esconder';salvarPrefs();$('pref-interacoes').checked=prefs.interacoes;pintarInteracoes();feito=true}
  else if(d.action==='open'||d.action==='spin'||d.action==='reset')feito=eventAction(d.action,1,user,extra);
  enviarEstado({scope:'command',commandStatus:feito?'executed':'ignored',action:String(d.action||'')});return feito}
 let estadoTxt='';function enviarEstado(extra){if(!conexao.ligado)return;const e={gameId:GAME_ID,version:VERSAO,remaining,maxLayers,opened:wins,revealed:winning,auto,queue:filaLive.length},j=JSON.stringify(e);if(!extra&&j===estadoTxt)return;estadoTxt=j;try{conexao.sessao.sendState({scope:'game',...e,...extra})}catch{}}
@@ -545,23 +552,38 @@ function estadoConexao(txt,tom=''){const el=$('liveStatus');el.textContent=txt;e
 const carregarScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(Error('falhou'))};document.head.append(s)});
 async function carregarSDK(){if(window.LivePlusGameSDK)return;for(const u of SDK_URLS){try{await carregarScript(u);if(window.LivePlusGameSDK)return}catch{}}throw Error('Não consegui carregar o kit do Projeto Daniel. Verifique a internet.')}
 const CHAVE_COD='presente-live-codigo';
-function desconectar(txt='Desconectado.'){const s=conexao.sessao;conexao.sessao=null;conexao.ligado=conexao.aceito=false;try{localStorage.removeItem(CHAVE_COD)}catch{}try{s?.disconnect()}catch{}estadoConexao(txt)}
+function desconectar(txt='Desconectado.'){regrasLive=[];pintarInteracoes();const s=conexao.sessao;conexao.sessao=null;conexao.ligado=conexao.aceito=false;try{localStorage.removeItem(CHAVE_COD)}catch{}try{s?.disconnect()}catch{}estadoConexao(txt)}
 async function conectar(bruto,auto=false){const txt=String(bruto||'').trim();if(!txt){estadoConexao('Digite o código que aparece no painel.','erro');return}
  if(conexao.sessao)desconectar('');estadoConexao('Conectando…','espera');
  try{await carregarSDK();const s=window.LivePlusGameSDK.createSession({storageKey:'operacao-presente-liveplus',manifest:manifesto()});conexao.sessao=s;const meu=()=>conexao.sessao===s;
   s.addEventListener('connected',()=>{if(!meu())return;conexao.aceito=conexao.ligado=true;estadoConexao('Conectado ao Projeto Daniel.','ok');try{localStorage.setItem(CHAVE_COD,JSON.stringify({c:s.code,t:Date.now()}))}catch{}enviarEstado({scope:'initial'})});
   s.addEventListener('command',e=>{if(!meu())return;conexao.aceito=true;conferirConexao();comandoLive(e.detail)});
+  s.addEventListener('message',e=>{const d=e.detail||{};if(!meu()||d.type!=='rules_sync'||!Array.isArray(d.rules)||(d.gameId&&d.gameId!==GAME_ID))return;regrasLive=d.rules;paginaLive=0;pintarInteracoes()});
   for(const n of ['reconnecting','transport'])s.addEventListener(n,()=>{if(meu())conferirConexao()});
   s.addEventListener('lost',()=>{if(meu())desconectar('Conexão perdida. Gere um código novo no painel.')});
   s.addEventListener('rejected',e=>{if(meu())desconectar('O painel recusou: '+(e.detail?.reason||'sessão em uso')+'.')});
   await s.connect(txt)}
  catch(e){const m=String(e?.message||e);desconectar(auto?'Não reconectou. Gere um código novo no painel.':/inválido/i.test(m)?'O código tem 8 letras ou números.':'Não conectou: '+m);$('liveStatus').dataset.tom='erro'}}
+// ===== Interações na tela: o presente e a quantidade vêm das regras do Projeto Daniel =====
+let regrasLive=[],paginaLive=0,hudLive='';
+const nf=n=>n.toLocaleString('pt-BR');
+function textoRegra(r){const p=r.actionParams&&typeof r.actionParams==='object'?r.actionParams:{},slot=interactionSettings.find(x=>x.id===r.actionId),q=inteiro(r.quantity,1,1e9,1),id=r.actionId;let efeito,tom='';
+ if(slot&&slot.amount){const n=inteiro(p.layers,1,99999,slot.amount);tom=id.startsWith('increase')?'mais':'menos';efeito=(tom==='mais'?'+':'−')+nf(n)+(n===1?' camada':' camadas')}
+ else if(id==='open'){efeito='Abre na hora';tom='menos'}else if(id==='scrape'){const n=inteiro(p.times,1,100,1);efeito=n>1?'Raspa '+n+'×':'Raspa 1 vez';tom='menos'}
+ else if(id==='spin')efeito='Sorteia ferramenta';else if(id==='auto')efeito=p.estado==='desligar'?'Desliga o automático':p.estado==='alternar'?'Muda o automático':'Liga o automático';else return null;
+ const [nome,icone]={gift:[String(r.giftName||'Presente').slice(0,60)+(q>1?' ×'+nf(q):''),'🎁'],giftvalue:['Presente de '+nf(q)+'+ 💎','💎'],giftany:['Qualquer presente','🎁'],like:[nf(q)+(q===1?' curtida':' curtidas'),'❤️'],chat:[r.commentText?'“'+String(r.commentText).slice(0,40)+'”':'Comentário','💬'],follow:['Seguir','🔔'],share:['Compartilhar','🔗']}[r.trigger]||['Live','⭐'];
+ let foto='';if(r.trigger==='gift')try{const u=new URL(String(r.giftIcon||''));if(u.protocol==='https:'&&u.href.length<2048)foto=u.href}catch{}
+ return{nome,icone,foto,efeito,tom,valor:r.trigger==='gift'||r.trigger==='giftvalue'?(r.trigger==='gift'?Number(r.giftValue)||0:1)*q:0}}
+function pintarInteracoes(){const el=$('interacoes'),v=prefs.interacoes?regrasLive.filter(r=>r&&typeof r==='object'&&typeof r.actionId==='string').map(textoRegra).filter(Boolean).sort((a,b)=>a.valor-b.valor):[],cabem=innerWidth<=490?4:Math.max(3,Math.min(6,Math.floor((innerHeight*.62-150)/43))),pags=Math.max(1,Math.ceil(v.length/cabem));paginaLive%=pags;
+ const de=Math.max(0,Math.min(paginaLive*cabem,v.length-cabem)),vis=v.slice(de,de+cabem),k=JSON.stringify(vis);if(k===hudLive)return;hudLive=k;el.hidden=!vis.length;
+ el.replaceChildren(...vis.map(x=>{const d=document.createElement('div'),i=document.createElement('i'),t=document.createElement('p'),b=document.createElement('b'),n=document.createElement('small');d.className=x.tom;i.textContent=x.icone;if(x.foto){const g=new Image();g.alt='';g.referrerPolicy='no-referrer';g.onload=()=>i.replaceChildren(g);g.src=x.foto}b.textContent=x.efeito;n.textContent=x.nome;t.append(b,n);d.append(i,t);return d}))}
+setInterval(()=>{paginaLive++;pintarInteracoes()},7000);addEventListener('resize',pintarInteracoes);
 const reenviarManifesto=()=>{if(conexao.sessao)try{conexao.sessao.setManifest(manifesto())}catch{}};
 
 // ===== Preferências novas =====
 function pintarSom(){$('somBtn').classList.toggle('mudo',Som.cfg.mudo);$('somBtn').setAttribute('aria-label',Som.cfg.mudo?'Ligar som':'Desligar som');$('somBtn').setAttribute('aria-pressed',String(Som.cfg.mudo));$('volSom').value=Math.round(Som.cfg.som*100);$('volMusica').value=Math.round(Som.cfg.musica*100)}
 $('somBtn').onclick=()=>{Som.mudar({mudo:!Som.cfg.mudo});pintarSom()};$('volSom').oninput=e=>Som.mudar({som:e.target.value/100});$('volSom').onchange=()=>som('equipou',2);$('volMusica').oninput=e=>Som.mudar({musica:e.target.value/100});pintarSom();
-for(const k of ['nomes','autoNovo']){const c=$('pref-'+k);c.checked=prefs[k];c.onchange=()=>{prefs[k]=c.checked;salvarPrefs()}}
+for(const k of ['nomes','autoNovo','interacoes']){const c=$('pref-'+k);c.checked=prefs[k];c.onchange=()=>{prefs[k]=c.checked;salvarPrefs();pintarInteracoes()}}
 for(const k of ['tempoAuto','tempoNormal']){const c=$('pref-'+k);c.value=prefs[k];c.onchange=()=>{c.value=prefs[k]=inteiro(c.value,4,600,prefs[k]);salvarPrefs()}}
 if(prefs.auto)definirAuto(true);
 $('liveForm').onsubmit=e=>{e.preventDefault();if(conexao.sessao)desconectar();else conectar($('liveCodigo').value)};
