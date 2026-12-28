@@ -416,9 +416,9 @@ function iniciarContagem(){clearTimeout(contTimer);abrindo=performance.now()+100
 function rodarContagem(ts){if(!abrindo)return;if(ts>=abrindo){abrirAgora();return}const s=Math.min(prefs.tempoAbrir,Math.ceil((abrindo-ts)/1000));if(s===contSeg)return;contSeg=s;const el=$('contagem'),b=el.querySelector('b');el.hidden=false;el.className='contagem';el.querySelector('p').textContent='Abrindo em';b.textContent=s;el.querySelector('span').textContent='Mande camadas para impedir!';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');som('pouso');som('tique')}
 function pararContagem(){abrindo=0;clearTimeout(contTimer);$('contagem').hidden=true}
 function impedirAbertura(){pararContagem();autorAbrir='';const el=$('contagem');el.className='contagem salvo';el.querySelector('p').textContent='';el.querySelector('b').textContent='Impediram!';el.querySelector('span').textContent='O presente continua fechado';el.hidden=false;contTimer=setTimeout(()=>{if(!abrindo)el.hidden=true},1500)}
-function abrirAgora(){pararContagem();fonte='raspagem';remaining=0;emitPaper(14);if(autorAbrir)fonte='open';concluir()}
+function abrirAgora(){pararContagem();fonte='raspagem';remaining=0;emitPaper(14);concluir()}
 function concluir(){winning=true;wins++;queuedHits=queuedRolls=0;nextRollAt=0;spinning=false;spinAnimation++;hideRoulette();revealPet();update()}
-function reduceLayers(amount,source){if(winning||remaining===0||abrindo)return 0;fonte=source==='raspagem'?'raspagem':source==='open'?'open':'decrease';const n=Math.min(remaining,amount),segura=n>0&&n===remaining&&prefs.tempoAbrir>0;remaining-=n;removed+=n;if(segura)remaining=1;shakeUntil=performance.now()+230;if(fonte==='raspagem'){scrapeUntil=performance.now()+520;som('ferramenta',active)}emitPaper(Math.min(38,8+n*2));showToast('−'+fmt(n));if(segura)iniciarContagem();update();if(remaining===0)concluir();return n}
+function reduceLayers(amount,source){if(winning||remaining===0||abrindo)return 0;fonte=source==='raspagem'?'raspagem':source==='open'?'open':'decrease';const n=Math.min(remaining,amount),segura=n>0&&n===remaining&&prefs.tempoAbrir>0&&source!=='open';remaining-=n;removed+=n;if(segura)remaining=1;shakeUntil=performance.now()+230;if(fonte==='raspagem'){scrapeUntil=performance.now()+520;som('ferramenta',active)}emitPaper(Math.min(38,8+n*2));showToast('−'+fmt(n));if(segura)iniciarContagem();update();if(remaining===0)concluir();return n}
 function scrapeManual(){if(abrindo)return;ultimoAutor='';scrape()}
 function scrape(){if(winning||abrindo)return;if(spinning){queuedHits=Math.min(queuedHits+1,300);return}hideRoulette();if(performance.now()<scrapeUntil-130){queuedHits=Math.min(queuedHits+1,300);return}hits++;carry+=tools[active].mult;let amount=Math.floor(carry);carry-=amount;reduceLayers(amount,'raspagem')}
 function reset(value=initial){pararContagem();if(vooPet){vooPet=0;$('stage').classList.remove('voando');$('abertos').classList.remove('recebe')}if(aRegistrar)registrarAberto();ultimoAutor=autorAbrir='';initial=Math.max(1,Math.min(99999,Math.floor(Number(value)||10)));remaining=maxLayers=initial;round++;carry=0;removed=0;hits=0;rolls=0;active=0;spinning=winning=false;queuedHits=queuedRolls=0;nextRollAt=0;lastAuto=performance.now();spinAnimation++;hideRoulette();scrapeUntil=shakeUntil=0;particles.length=0;chosenPet=null;petShowAt=0;petPreview=false;$('stage').classList.remove('revealed');$('victory').hidden=true;$('startLayers').value=initial;$('spinStatus').textContent='Ferramenta equipada';idleTrack();update();log('🎁 Novo presente: '+fmt(initial)+' camadas')}
@@ -429,10 +429,10 @@ function eventAction(type,quantity=1,user='Teste',extra={}){
  if(winning){if(filaLive.length<200)filaLive.push([type,quantity,user,extra]);return true}
  const slot=interactionSettings.find(x=>x.id===type);
  // Na contagem, quem tira camada entra na fila: vale se impedirem a abertura ou no próximo presente
- if(abrindo&&(slot?.kind==='decrease'||slot?.kind==='open'||type==='rose'||type==='rocket')){if(filaLive.length<200)filaLive.push([type,quantity,user,extra]);return true}
+ if(abrindo&&(slot?.kind==='decrease'||type==='rose'||type==='rocket')){if(filaLive.length<200)filaLive.push([type,quantity,user,extra]);return true}
  if(slot?.kind==='increase'){const q=extra.total||n*slot.amount,ok=addLayers(q,user);if(ok)avisar('increase',q,user,extra);return ok}
  if(slot?.kind==='decrease'){const removedNow=reduceLayers(extra.total||n*slot.amount,type);if(removedNow)avisar('decrease',removedNow,user,extra);log(user+' • −'+fmt(removedNow)+' camadas');return removedNow>0}
- if(slot?.kind==='open'){autorAbrir=limparNome(user);avisar('open',1,user,extra);reduceLayers(remaining,type);return true}
+ if(slot?.kind==='open'){autorAbrir=limparNome(user);avisar('open',1,user,extra);if(abrindo)pararContagem();reduceLayers(remaining,type);return true}
  if(slot?.kind==='spin'||type==='roll'){avisar('spin',n,user,extra);queuedRolls=Math.min(50,queuedRolls+n-1);spin();return true}
  // Backward-compatible controls for earlier bridge scripts; no fixed gift names appear in the UI.
  if(type==='rose'){avisar('scrape',n,user,extra);queuedHits=Math.min(300,queuedHits+n-1);scrape();return true}
@@ -477,7 +477,7 @@ function tick(ts){requestAnimationFrame(tick);
 // ===== Avisos com o nome de quem mandou =====
 const limparNome=u=>{const s=String(u??'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').replace(/^@+/,'').trim().slice(0,28);return s&&s!=='viewer'?s:'Alguém'};
 const avisos=[];let avisoAtual=null,avisoAte=0,ultimoAutor='';
-const TEXTO={increase:n=>['embrulhou','+'+fmt(n)],decrease:n=>['tirou','−'+fmt(n)],open:()=>[prefs.tempoAbrir>0?'mandou abrir o presente!':'abriu o presente!',''],spin:n=>['sorteou a ferramenta',n>1?n+'×':''],scrape:n=>['raspou o presente',n>1?n+'×':'']};
+const TEXTO={increase:n=>['embrulhou','+'+fmt(n)],decrease:n=>['tirou','−'+fmt(n)],open:()=>['abriu o presente!',''],spin:n=>['sorteou a ferramenta',n>1?n+'×':''],scrape:n=>['raspou o presente',n>1?n+'×':'']};
 function avisar(tipo,valor,user,extra={}){const nome=limparNome(user);if(tipo!=='increase'&&tipo!=='spin')ultimoAutor=nome;if(!prefs.nomes)return;
  const igual=(a)=>a&&a.tipo===tipo&&a.nome===nome;
  if(igual(avisoAtual)&&performance.now()<avisoAte){avisoAtual.valor+=valor;pintarAviso(avisoAtual);avisoAte=performance.now()+2300;return}
@@ -491,7 +491,7 @@ function rodarAvisos(ts){if(avisoAtual&&ts>=avisoAte){avisoAtual=null;$('avisoLi
 const filaLive=[];let proximaFila=0;
 const tempoPremio=()=>{const n=1000*prefs.tempoNormal,a=1000*prefs.tempoAuto;return auto?a:filaLive.length?Math.min(n,Math.max(a,8000)):n};
 function rodarFila(ts){if(winning){if(prefs.autoNovo&&petShowAt&&ts-petShowAt>tempoRev+tempoPremio()&&!settingsDialog.open)proximoPresente();proximaFila=ts+1100;return}
- if(abrindo){const i=filaLive.findIndex(x=>/^(increase|spin|roll|ice)/.test(x[0]));if(i>=0&&ts>=proximaFila){proximaFila=ts+520;eventAction(...filaLive.splice(i,1)[0])}return}
+ if(abrindo){const i=filaLive.findIndex(x=>/^(increase|open|spin|roll|ice)/.test(x[0]));if(i>=0&&ts>=proximaFila){proximaFila=ts+520;eventAction(...filaLive.splice(i,1)[0])}return}
  if(filaLive.length&&ts>=proximaFila){proximaFila=ts+520;eventAction(...filaLive.shift())}}
 
 // ===== Abertos hoje: só quem mandou o presente que abre na hora =====
@@ -537,12 +537,12 @@ $('limparAbertos').onclick=e=>{const b=e.currentTarget;if(performance.now()-limp
 pintarAbertos();
 
 // ===== Conexão com o Projeto Daniel (Live+ Game SDK v1) =====
-const GAME_ID='operacao-presente',VERSAO='1.3.0',SDK_URLS=['https://wallissonghost-code.github.io/projeto-daniel/sdk/liveplus-game-sdk-v1.js','https://cdn.jsdelivr.net/gh/wallissonghost-code/projeto-daniel@main/sdk/liveplus-game-sdk-v1.js'];
+const GAME_ID='operacao-presente',VERSAO='1.3.1',SDK_URLS=['https://wallissonghost-code.github.io/projeto-daniel/sdk/liveplus-game-sdk-v1.js','https://cdn.jsdelivr.net/gh/wallissonghost-code/projeto-daniel@main/sdk/liveplus-game-sdk-v1.js'];
 const conexao={ligado:false,sessao:null,vistos:new Map()};
 function manifesto(){const qtd=v=>({id:'layers',label:'Quantidade de camadas',type:'number',required:true,min:1,max:99999,step:1,default:v}),combo={id:'combo',label:'Multiplicar pelo combo do presente',type:'toggle',required:false,default:true},s=id=>interactionSettings.find(x=>x.id===id).amount,acoes=[];
  for(let i=1;i<=3;i++)acoes.push({id:'increase'+i,label:'Adicionar camadas '+i,description:'O drone embrulha o presente com mais camadas.',icon:'🎁',hudSide:'chaos',params:[qtd(s('increase'+i)),combo]});
  for(let i=1;i<=3;i++)acoes.push({id:'decrease'+i,label:'Remover camadas '+i,description:'Um foguete arranca camadas do presente.',icon:'🚀',hudSide:'player',params:[qtd(s('decrease'+i)),combo]});
- acoes.push({id:'open',label:'Abrir o presente na hora',description:'Ignora todas as camadas e revela o bichinho.',icon:'⭐',hudSide:'player',params:[]},
+ acoes.push({id:'open',label:'Abrir o presente na hora',description:'Ignora todas as camadas e a contagem e revela o bichinho.',icon:'⭐',hudSide:'player',params:[]},
   {id:'scrape',label:'Raspar com a ferramenta',description:'Usa a ferramenta equipada e o multiplicador dela.',icon:'🧽',hudSide:'player',params:[{id:'times',label:'Quantidade de raspadas',type:'number',required:true,min:1,max:100,step:1,default:1},combo]},
   {id:'spin',label:'Sortear ferramenta',description:'Gira a roleta de ferramentas.',icon:'🎲',hudSide:'other',params:[]},
   {id:'auto',label:'Modo automático',description:'O jogo raspa e passa para o próximo presente sozinho.',icon:'🤖',hudSide:'other',params:[{id:'estado',label:'O que fazer',type:'select',required:true,default:'ligar',options:[{value:'ligar',label:'Ligar'},{value:'desligar',label:'Desligar'},{value:'alternar',label:'Alternar (liga/desliga)'}]}]});
