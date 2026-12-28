@@ -65,3 +65,6 @@ Abaixo dos botões de som e configurações, o jogo lista as regras criadas no P
 
 ## Contagem antes de abrir
 Quando as camadas chegam a zero, o presente segura por 5 segundos (0 a 120, nas configurações do jogo ou na ferramenta "Contagem antes de abrir" do painel; 0 desliga). Quem adicionar camadas nesse tempo impede a abertura. A ação "Abrir o presente na hora" ignora a contagem, mesmo com ela em andamento. Remoções feitas durante a contagem ficam na fila: valem se a abertura for impedida ou, senão, no próximo presente.
+
+## Servidor da live acordado
+Enquanto o jogo está conectado por código, ele acessa `/health` do conector do Projeto Daniel no Render a cada 5 minutos, para o plano grátis não dormir. Para ao desconectar ou fechar o jogo. Não evita reinícios do Render nem o limite mensal de horas.
