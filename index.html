@@ -538,8 +538,10 @@ $('limparAbertos').onclick=e=>{const b=e.currentTarget;if(performance.now()-limp
 pintarAbertos();
 
 // ===== Conexão com o Projeto Daniel (Live+ Game SDK v1) =====
-const GAME_ID='operacao-presente',VERSAO='1.3.2',SDK_URLS=['https://wallissonghost-code.github.io/projeto-daniel/sdk/liveplus-game-sdk-v1.js','https://cdn.jsdelivr.net/gh/wallissonghost-code/projeto-daniel@main/sdk/liveplus-game-sdk-v1.js'];
-const conexao={ligado:false,sessao:null,vistos:new Map()};
+const GAME_ID='operacao-presente',VERSAO='1.3.3',SDK_URLS=['https://wallissonghost-code.github.io/projeto-daniel/sdk/liveplus-game-sdk-v1.js','https://cdn.jsdelivr.net/gh/wallissonghost-code/projeto-daniel@main/sdk/liveplus-game-sdk-v1.js'];
+// Servidor do Projeto Daniel: primeiro caminho; a conexão direta fica de reserva
+window.LIVEPLUS_GAME_RELAY_ENDPOINT=window.LIVEPLUS_GAME_RELAY_ENDPOINT||'wss://projeto-daniel.wallissonghost.workers.dev/relay';
+const conexao={painel:false,tentativa:0,ligado:false,sessao:null,vistos:new Map()};
 function manifesto(){const qtd=v=>({id:'layers',label:'Quantidade de camadas',type:'number',required:true,min:1,max:99999,step:1,default:v}),combo={id:'combo',label:'Multiplicar pelo combo do presente',type:'toggle',required:false,default:true},s=id=>interactionSettings.find(x=>x.id===id).amount,acoes=[];
  for(let i=1;i<=3;i++)acoes.push({id:'increase'+i,label:'Adicionar camadas '+i,description:'O drone embrulha o presente com mais camadas.',icon:'🎁',hudSide:'chaos',params:[qtd(s('increase'+i)),combo]});
  for(let i=1;i<=3;i++)acoes.push({id:'decrease'+i,label:'Remover camadas '+i,description:'Um foguete arranca camadas do presente.',icon:'🚀',hudSide:'player',params:[qtd(s('decrease'+i)),combo]});
@@ -561,26 +563,32 @@ function comandoLive(d={}){if(d.gameId&&d.gameId!==GAME_ID)return false;const ev
  enviarEstado({scope:'command',commandStatus:feito?'executed':'ignored',action:String(d.action||'')});return feito}
 let estadoTxt='';function enviarEstado(extra){if(!conexao.ligado)return;const e={gameId:GAME_ID,version:VERSAO,remaining:abrindo?0:remaining,opening:!!abrindo,maxLayers,opened:wins,revealed:winning,auto,queue:filaLive.length},j=JSON.stringify(e);if(!extra&&j===estadoTxt)return;estadoTxt=j;try{conexao.sessao.sendState({scope:'game',...e,...extra})}catch{}}
 // O kit alterna entre servidor e conexão direta; o que vale é haver um caminho aberto agora.
+function mostrarLigado(){conexao.painel?estadoConexao('Conectado ao Projeto Daniel.','ok'):estadoConexao('Servidor conectado. Esperando o painel com este código…','espera')}
+function painelRespondeu(){if(!conexao.painel){conexao.painel=true;if(conexao.ligado)mostrarLigado()}}
 function conferirConexao(){const s=conexao.sessao;if(!s)return;let t='offline';try{t=s.getTransport()}catch{}
- if(t!=='offline'){if(!conexao.ligado&&conexao.aceito){conexao.ligado=true;estadoConexao('Conectado ao Projeto Daniel.','ok')}}
+ if(t!=='offline'){if(!conexao.ligado&&conexao.aceito){conexao.ligado=true;mostrarLigado()}}
  else if(conexao.ligado){conexao.ligado=false;estadoConexao('Conexão caiu. Tentando de novo…','espera')}}
 setInterval(()=>{conferirConexao();enviarEstado()},1500);
 function estadoConexao(txt,tom=''){const el=$('liveStatus');el.textContent=txt;el.dataset.tom=tom;const on=tom==='ok';$('liveConectar').textContent=conexao.sessao?'Desconectar':'Conectar';$('settingsBtn').dataset.live=on?'on':conexao.sessao?'espera':''}
 const carregarScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(Error('falhou'))};document.head.append(s)});
 async function carregarSDK(){if(window.LivePlusGameSDK)return;for(const u of SDK_URLS){try{await carregarScript(u);if(window.LivePlusGameSDK)return}catch{}}throw Error('Não consegui carregar o kit do Projeto Daniel. Verifique a internet.')}
 const CHAVE_COD='presente-live-codigo';
-function desconectar(txt='Desconectado.'){regrasLive=[];pintarInteracoes();const s=conexao.sessao;conexao.sessao=null;conexao.ligado=conexao.aceito=false;try{localStorage.removeItem(CHAVE_COD)}catch{}try{s?.disconnect()}catch{}estadoConexao(txt)}
-async function conectar(bruto,auto=false){const txt=String(bruto||'').trim();if(!txt){estadoConexao('Digite o código que aparece no painel.','erro');return}
- if(conexao.sessao)desconectar('');estadoConexao('Conectando…','espera');
- try{await carregarSDK();const s=window.LivePlusGameSDK.createSession({storageKey:'operacao-presente-liveplus',manifest:manifesto()});conexao.sessao=s;const meu=()=>conexao.sessao===s;
-  s.addEventListener('connected',()=>{if(!meu())return;conexao.aceito=conexao.ligado=true;estadoConexao('Conectado ao Projeto Daniel.','ok');try{localStorage.setItem(CHAVE_COD,JSON.stringify({c:s.code,t:Date.now()}))}catch{}enviarEstado({scope:'initial'})});
-  s.addEventListener('command',e=>{if(!meu())return;conexao.aceito=true;conferirConexao();comandoLive(e.detail)});
-  s.addEventListener('message',e=>{const d=e.detail||{};if(!meu()||d.type!=='rules_sync'||!Array.isArray(d.rules)||(d.gameId&&d.gameId!==GAME_ID))return;regrasLive=d.rules;paginaLive=0;pintarInteracoes()});
+function desconectar(txt='Desconectado.'){conexao.tentativa++;conexao.painel=false;regrasLive=[];pintarInteracoes();const s=conexao.sessao;conexao.sessao=null;conexao.ligado=conexao.aceito=false;try{localStorage.removeItem(CHAVE_COD)}catch{}try{s?.disconnect()}catch{}estadoConexao(txt)}
+const TENTATIVAS=4;
+async function conectar(bruto,auto=false,vez=1){const txt=String(bruto||'').trim();if(!txt){estadoConexao('Digite o código que aparece no painel.','erro');return}
+ if(conexao.sessao)desconectar('');const pedido=++conexao.tentativa;let recusado=false;estadoConexao(vez>1?'Conectando… tentativa '+vez+' de '+TENTATIVAS:'Conectando…','espera');
+ try{await carregarSDK();if(pedido!==conexao.tentativa)return;const s=window.LivePlusGameSDK.createSession({storageKey:'operacao-presente-liveplus',manifest:manifesto()});conexao.sessao=s;const meu=()=>conexao.sessao===s;
+  s.addEventListener('connected',e=>{if(!meu())return;conexao.aceito=conexao.ligado=true;if(e.detail?.transport!=='server'||e.detail?.panelConnected)conexao.painel=true;mostrarLigado();try{localStorage.setItem(CHAVE_COD,JSON.stringify({c:s.code,t:Date.now()}))}catch{}enviarEstado({scope:'initial'})});
+  s.addEventListener('command',e=>{if(!meu())return;conexao.aceito=true;painelRespondeu();conferirConexao();comandoLive(e.detail)});
+  s.addEventListener('message',e=>{const d=e.detail||{};if(meu())painelRespondeu();if(!meu()||d.type!=='rules_sync'||!Array.isArray(d.rules)||(d.gameId&&d.gameId!==GAME_ID))return;regrasLive=d.rules;paginaLive=0;pintarInteracoes()});
   for(const n of ['reconnecting','transport'])s.addEventListener(n,()=>{if(meu())conferirConexao()});
   s.addEventListener('lost',()=>{if(meu())desconectar('Conexão perdida. Gere um código novo no painel.')});
-  s.addEventListener('rejected',e=>{if(meu())desconectar('O painel recusou: '+(e.detail?.reason||'sessão em uso')+'.')});
+  s.addEventListener('rejected',e=>{recusado=true;if(meu())desconectar('O painel recusou: '+(e.detail?.reason||'sessão em uso')+'.')});
   await s.connect(txt)}
- catch(e){const m=String(e?.message||e);desconectar(auto?'Não reconectou. Gere um código novo no painel.':/inválido/i.test(m)?'O código tem 8 letras ou números.':'Não conectou: '+m);$('liveStatus').dataset.tom='erro'}}
+ catch(e){if(recusado||pedido!==conexao.tentativa)return;const m=String(e?.message||e),invalido=/inválido/i.test(m);let guardado=null;try{guardado=localStorage.getItem(CHAVE_COD)}catch{}
+  desconectar(invalido?'O código tem 8 letras ou números.':'');const agora=conexao.tentativa;if(!invalido&&guardado)try{localStorage.setItem(CHAVE_COD,guardado)}catch{}
+  if(!invalido&&vez<TENTATIVAS){estadoConexao('A conexão falhou. Tentando de novo…','espera');setTimeout(()=>{if(agora===conexao.tentativa&&!conexao.sessao)conectar(txt,auto,vez+1)},1200*vez);return}
+  if(!invalido)estadoConexao(/Tempo esgotado|peer-unavailable|Could not connect to peer/i.test(m)?'O painel não respondeu. Deixe a aba Partida aberta e confira o código.':'Sem conexão com o servidor. Verifique o Wi-Fi do aparelho e toque em Conectar.');$('liveStatus').dataset.tom='erro'}}
 // ===== Interações na tela: o presente e a quantidade vêm das regras do Projeto Daniel =====
 let regrasLive=[],paginaLive=0,hudLive='';
 const nf=n=>n.toLocaleString('pt-BR');
