@@ -62,3 +62,6 @@ A cena usa modelos, materiais e partículas procedurais originais, com um braço
 
 ## Interações na tela
 Abaixo dos botões de som e configurações, o jogo lista as regras criadas no Projeto Daniel (mensagem `rules_sync`): presente ou gatilho, foto e efeito com a quantidade da regra. A lista só aparece com o jogo conectado e pode ser escondida nas configurações do jogo ou pela ferramenta "Interações na tela" do painel.
+
+## Contagem antes de abrir
+Quando as camadas chegam a zero, o presente segura por 5 segundos (0 a 120, nas configurações do jogo ou na ferramenta "Contagem antes de abrir" do painel; 0 desliga). Quem adicionar camadas nesse tempo impede a abertura. Remoções feitas durante a contagem ficam na fila: valem se a abertura for impedida ou, senão, no próximo presente.
